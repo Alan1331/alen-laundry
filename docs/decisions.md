@@ -17,7 +17,7 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 2. DONE `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
 3. DONE `landing-page`: public landing page.
 4. DONE `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
-5. `admin-dashboard-expenses`: expense log and analytics dashboard.
+5. DONE `admin-dashboard-expenses`: expense log and analytics dashboard.
 
 ## Customer ordering (`customer-ordering`) — 2026-10-07
 - Data (database `MONGODB_DB`): `users` (phone unique, scrypt hash, role, embedded `addresses` max 10), `sessions` (sha256 of cookie token, TTL on `expiresAt`), `settings` (`_id: "prices"`), `orders`, `counters`. Indexes are created idempotently on first `getDb()` (`src/server/db.ts`). `orders.source`, optional `customer.userId` and optional `location` already allow offline receipts.
@@ -56,4 +56,14 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - A phone that matches a registered `customer` links the order (`customer.userId`); staff accounts never link. `customer.phone` may be `""` for walk-ins, so staff and customer pages check `source` and phone before showing contact or distance details.
 - Gotchas: after editing shared `src/lib` modules, restart the dev server (a stale module cache once reported `canRecordOffline is not a function`). `parseRupiah` now lives in `src/lib/format.ts`. `pnpm-workspace.yaml` sets `esbuild` and `tesseract.js` install scripts to `false`.
 - Known open issue: a full `pnpm test` has silently reported fewer tests than expected a few times (a whole file missing, exit code 1 once). See `PROGRESS.md`.
+
+## Admin dashboard and expenses (`admin-dashboard-expenses`) — 2026-10-07
+- Admin only, in services and pages: `/internal/dasbor` (dashboard) and `/internal/pengeluaran` (expense log), both in the admin nav.
+- Expenses: collection `expenses` `{ date (Jakarta yyyy-mm-dd), category, note, amount, recordedBy, createdAt, updatedAt?, voidedAt?, voidedBy? }`, index `{ date: -1 }`. Services in `src/server/expenses.ts`. Categories are fixed in `src/lib/expenses.ts` (`deterjen`, `plastik`, `utilitas`, `bensin`, `gaji`, `perawatan`, `lainnya`) with Indonesian labels. Amount is whole rupiah 1 to 100.000.000; no future dates. Voiding keeps the row and removes it from lists and totals; a voided expense can't be edited.
+- Money definitions (shown on the dashboard): **Omzet** = total of non-cancelled orders created in the period; **Terbayar** = total of non-cancelled orders whose `paidAt` is in the period; **Belum dibayar** = non-cancelled orders created in the period that are unpaid now; **Laba kas** = Terbayar minus Pengeluaran (cash basis). Cancelled orders are counted only as "dibatalkan". A paid-then-cancelled order is not money received.
+- Everything is by Jakarta calendar day. `src/lib/period.ts` has the day maths (`resolvePeriod`, `previousPeriod`, `resolveMonth`, `jakartaDay`, `dayStart`, `periodEnd`); Mongo `$group` uses `timezone: "Asia/Jakarta"`. Custom ranges are at most 92 days. Bad query input falls back to the last 7 days with a message. The previous period is the same length and ends the day before.
+- Statistics: `src/server/stats.ts` `getDashboard` runs a `$facet` on orders created in the period plus one query each for payments and expenses, for the period and the previous one. Per-day rows are zero-filled and always add up to the totals.
+- Charts are plain SVG, no library (`src/components/charts/`, pure maths in `src/lib/chart.ts`). Colour follows the thing shown on every chart: blue `#2a78d6` is orders and money received, orange `#eb6834` is money spent only (both validated with the dataviz validator on the white card surface); single-series breakdowns are one-colour bars. Every chart has hover, touch and keyboard (arrow keys) tooltips, a screen-reader line, and a "Lihat sebagai tabel" table. The change lines on tiles use an arrow and a word, never colour alone; for spending, up is shown as bad.
+- Gotchas: Next's dev server hydrates the client charts a few seconds late on the first compile, so wait before judging them. Expense list order ties are broken by `_id`. `pnpm seed` does not create expenses.
+- Not built: employee access to expenses, editable categories, exports, tax or accounting reports.
 

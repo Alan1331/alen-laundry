@@ -22,6 +22,11 @@
   --bad: #b3261e;
   --bad-wash: #fbe5e3;
 
+  /* Chart colours follow the thing they show, on every chart: blue is orders and money received, orange is money spent. */
+  --viz-blue: #2a78d6;
+  --viz-orange: #eb6834;
+  --viz-grid: #e3e7f0;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -42,6 +47,8 @@
   --color-warn-wash: var(--warn-wash);
   --color-bad: var(--bad);
   --color-bad-wash: var(--bad-wash);
+  --color-viz-blue: var(--viz-blue);
+  --color-viz-orange: var(--viz-orange);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }

@@ -58,21 +58,28 @@ Branch `feature/offline-receipts-ocr` (squash-merged into `dev`). Lasting decisi
 - Found by browser testing and fixed: the non-image error blamed the internet connection; the very first submit hit a stale dev-server module cache (`canRecordOffline is not a function`) and worked after restarting the dev server.
 - Not yet verified: handwritten notas (only clean printed text was tested), and how long the first scan takes on a phone over mobile data. Needs real sample photos from the owner.
 
-## admin-dashboard-expenses — PLANNED (next, the last feature of the roadmap)
-Goal: the owner sees how the laundry is doing (orders, money in, money out, what is waiting) and logs expenses such as perfume and plastic, in one place.
+## admin-dashboard-expenses — DONE (2026-10-07)
+Branch `feature/admin-dashboard-expenses` (squash-merged into `dev`). Lasting decisions: `docs/decisions.md`.
+- T1 `src/lib/period.ts` (Jakarta-day periods, previous period, months), `src/lib/stats.ts` (`percentChange`), expense schema and `src/server/expenses.ts` (create, edit, void, monthly list); 33 tests.
+- T2 `src/server/stats.ts` `getDashboard`: totals, per-day zero-filled rows, breakdowns by service, source and status, for the period and the previous one; tested on a hand-computed week with events either side of Jakarta midnight, cancelled and walk-in orders, a payment in a different period from its order, and a voided expense; 11 tests.
+- T3 `/internal/pengeluaran`: month navigation, total and per-category bars, add, edit and two-tap void.
+- T4 `/internal/dasbor`: period presets and custom range, six KPI tiles with change versus the previous period, "Uang masuk dan keluar per hari" lines, "Pesanan per hari" columns, one-colour bars for service, source and status, a table view under each chart, a definitions panel. Chart maths is pure and tested (`src/lib/chart.ts`, 10 tests).
+- T5 verify: 203 tests in 16 files (exit 0), typecheck, lint, production build green; traceability reports no gaps (AC-12 and AC-13 also checked by hand).
+- Browser-verified: expense add (with "Rp 85.000" input), validation message, edit with prefilled form, two-tap void, month total and category bars; dashboard at 390 px with 30 seeded demo orders: no horizontal scroll, tiles, both charts, hover and keyboard tooltips (inside the chart, one row per series, screen-reader line), columns capped at 24 px, whole-number count axis; presets, custom range, reversed, too long, malformed and `<script>` input all fall back safely with a message; an empty period shows zeros. Demo data and test expenses were removed afterwards.
+- Found by browser testing and fixed: change lines wrapped over three lines (now "Naik 33%" with the comparison named once in the page heading); the expense form effect depended on a function the parent recreated (now completes through the action itself). The charts hydrate a few seconds late on the first dev compile, which looked like "no charts" until waited out.
+- Not verified: the dashboard on a real phone with many months of real data, the first-load time with large order counts (aggregations are not index-optimised for `paidAt`), and a 92-day chart on a narrow screen with real numbers.
 
-Approach (assumptions made by the loop; confirm or change at the next gate):
-- **Expenses** (admin only, as the owner specified): collection `expenses` `{ date (Jakarta yyyy-mm-dd), category, note, amount (whole rupiah), recordedBy, createdAt, voidedAt? }`. Categories (editable later in code): Deterjen dan pewangi, Plastik dan kemasan, Listrik, air dan gas, Bensin driver, Gaji, Perawatan mesin, Lainnya. Add, edit and void (soft delete, keeps history) at `/internal/pengeluaran`, with a month filter, a total, and a per-category subtotal.
-- **Dashboard** at `/internal/dasbor` (admin only; the admin's home link): period picker (Hari ini, 7 hari, Bulan ini, Bulan lalu, custom range), all in Jakarta time. Cards: orders (online and offline), omzet (sum of `total` of non-cancelled orders by order date), terbayar (by `paidAt`), belum dibayar, pengeluaran, laba kas (terbayar minus pengeluaran). Charts: orders and money per day, split by service, online versus offline, orders by current status. Built with plain SVG/CSS (no chart library) following the dataviz guidance: one palette, accessible text equivalents, a table toggle.
-- **Aggregations** in Mongo (`$group` with `timezone: "Asia/Jakarta"`) behind pure, tested services in `src/server/stats.ts`; date-range maths in a pure `src/lib/period.ts`.
-- **Definitions to confirm with the owner**: omzet counts an order when it is created, not when it is paid; cancelled orders never count; "laba kas" is cash basis (money received minus money spent), not accounting profit.
-- **Open questions for the owner**: the real expense categories; whether employees may also log expenses; whether salaries belong in the log.
+## All five roadmap features are done (2026-10-07)
+Order of work: customer-ordering, staff-workflow, landing-page, offline-receipts-ocr, admin-dashboard-expenses. `dev` holds all of it (local branch, nothing pushed). Final state: 203 tests in 16 files, typecheck, lint and production build green.
 
-Target acceptance criteria (draft): only admins can open the dashboard and expense pages and call their services; expense validation (amount whole rupiah 1 to 100.000.000, date not in the future, category from the list, note up to 200 characters); void keeps the row but excludes it from totals; every dashboard number equals a hand-computed total on seeded data, including Jakarta day boundaries (23:30 and 00:30 around midnight), cancelled orders, offline orders, and unpaid versus paid; empty periods show zeros and an empty state, not errors; period picker rejects reversed ranges; charts have text equivalents and work at 360 px.
+### Things only the owner can supply or decide
+- WhatsApp number and opening hours in `src/lib/business.ts` (the landing page hides both until set); `SITE_URL` in `.env` when deploying; real logo or photos.
+- 3 to 5 photos of real paper notas, so the receipt parser can be tuned (only clean printed text has been tested; handwriting is likely to need manual correction).
+- Confirm or change: default prices (Rp5.000 / Rp5.000 / Rp7.000 per kg), the 2 kg billing minimum, weigh-before-work, "price from the settings, paper total only recorded" for walk-in orders, the money definitions on the dashboard, and the expense categories.
+- Change the seeded admin password (`ADMIN_PASSWORD`) before real use, and deploy over HTTPS (browsers only share GPS location on HTTPS).
 
-Out of scope for it: tax reports, invoices, exporting to Excel (a later nice-to-have), multi-branch, inventory.
-
-Next loop turn: `git switch dev`, `git switch -c feature/admin-dashboard-expenses`, write SPEC.md from the plan above, run the gate, build with the `dataviz` skill loaded for the charts.
-
-## After the roadmap
-When `admin-dashboard-expenses` is done the five planned features are complete. Remaining items worth the owner's decision: WhatsApp number and hours (`src/lib/business.ts`), `SITE_URL`, sample nota photos, password reset for staff and customers, staff cancelling orders, notifications, deployment (HTTPS is required for GPS), and the open test issue above.
+### Known gaps and ideas for later
+- No password reset for customers or staff; staff cannot cancel orders; no notifications (WhatsApp or push); no online payment.
+- OCR files load from a CDN on the first scan; self-hosting them is a small change (see `docs/decisions.md`).
+- Login has no rate limiting; the dashboard has no export.
+- OPEN ISSUE (see the staff-workflow section): `pnpm test` has occasionally reported fewer tests than expected. Check the count (203 in 16 files) and the exit code every time.

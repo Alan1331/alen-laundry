@@ -23,6 +23,7 @@ async function ensureIndexes(db: Db): Promise<void> {
     db.collection("orders").createIndex({ code: 1 }, { unique: true }),
     db.collection("orders").createIndex({ "customer.userId": 1, createdAt: -1 }),
     db.collection("orders").createIndex({ status: 1, createdAt: 1 }),
+    db.collection("expenses").createIndex({ date: -1 }),
     // A paper nota can be recorded once. Orders without a nota number are not affected.
     db.collection("orders").createIndex({ notaRef: 1 }, { unique: true, partialFilterExpression: { notaRef: { $type: "string" } } }),
   ]);

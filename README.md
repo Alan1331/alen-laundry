@@ -2,7 +2,15 @@
 
 Website for Alen Laundry, Jatimulya, Tambun Selatan, Bekasi. The interface is in Bahasa Indonesia.
 
-Built so far: customer accounts, saved addresses, ordering with a GPS-checked delivery zone map and live price, and "Pesanan saya". The internal portal (`/internal`) lets employees weigh and process laundry, drivers pick up and deliver, and the admin edit prices and manage staff. See `docs/decisions.md` for decisions and the roadmap.
+All five planned features are built:
+
+- **Landing page** (`/`) with live prices and the delivery area.
+- **Customer portal**: accounts, saved addresses, ordering with a GPS-checked delivery zone map and live price, "Pesanan saya".
+- **Internal portal** (`/internal`): employees weigh and process laundry, drivers pick up and deliver, the admin edits prices and manages staff.
+- **Walk-in orders** recorded from paper notas, with OCR to help.
+- **Admin dashboard and expenses.**
+
+See `docs/decisions.md` for decisions and the roadmap, and `PROGRESS.md` for the build log.
 
 ## Run it locally
 
@@ -33,5 +41,6 @@ pnpm dev                 # http://localhost:3000
 - **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/components/zone-map.tsx`.
 - **Prices** live in the `settings` collection (`_id: "prices"`). The admin edits them at `/internal/harga`.
 - **Walk-in orders**: employees record paper notas at `/internal/nota-offline`. The photo is read in the browser by Tesseract.js and never uploaded. The very first scan on a device downloads the OCR files (a few MB) from a CDN, so it needs internet; later scans use the browser cache. Entering by hand needs no internet.
+- **Dashboard and expenses** (admin only): `/internal/dasbor` shows orders, money received, money still owed, expenses and cash profit for any period, with charts; `/internal/pengeluaran` is where expenses such as perfume and plastic are logged. Days are counted in Jakarta time.
 - **Staff accounts**: the first admin comes from `pnpm seed`. The admin adds employees and drivers at `/internal/staf` and tells them their first password.
 - **Next.js 16**: route guards live in `src/proxy.ts` (formerly middleware). Read `node_modules/next/dist/docs/` before changing framework-level code.

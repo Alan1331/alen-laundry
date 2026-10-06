@@ -12,10 +12,12 @@ export default async function InternalLayout({ children }: { children: React.Rea
 
   const items: NavItem[] = [
     { href: "/internal", label: "Tugas" },
+    ...(user.role === "admin" ? [{ href: "/internal/dasbor", label: "Dasbor" }] : []),
     { href: "/internal/pesanan", label: "Semua pesanan" },
     ...(canRecordOffline(user.role) ? [{ href: "/internal/nota-offline", label: "Nota offline" }] : []),
     ...(user.role === "admin"
       ? [
+          { href: "/internal/pengeluaran", label: "Pengeluaran" },
           { href: "/internal/harga", label: "Harga" },
           { href: "/internal/staf", label: "Staf" },
         ]
