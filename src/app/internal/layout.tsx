@@ -1,6 +1,7 @@
 import { logoutAction } from "@/app/actions/auth";
 import { ROLE_LABELS } from "@/lib/staff";
 import { isStaff } from "@/lib/roles";
+import { canRecordOffline } from "@/lib/workflow";
 import { getCurrentUser } from "@/server/session";
 import { InternalNav, type NavItem } from "./internal-nav";
 
@@ -12,6 +13,7 @@ export default async function InternalLayout({ children }: { children: React.Rea
   const items: NavItem[] = [
     { href: "/internal", label: "Tugas" },
     { href: "/internal/pesanan", label: "Semua pesanan" },
+    ...(canRecordOffline(user.role) ? [{ href: "/internal/nota-offline", label: "Nota offline" }] : []),
     ...(user.role === "admin"
       ? [
           { href: "/internal/harga", label: "Harga" },

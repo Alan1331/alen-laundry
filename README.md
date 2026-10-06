@@ -32,5 +32,6 @@ pnpm dev                 # http://localhost:3000
 - **GPS needs https.** Browsers only share location on `https://` or `localhost`, so the deployed site must use https.
 - **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/components/zone-map.tsx`.
 - **Prices** live in the `settings` collection (`_id: "prices"`). The admin edits them at `/internal/harga`.
+- **Walk-in orders**: employees record paper notas at `/internal/nota-offline`. The photo is read in the browser by Tesseract.js and never uploaded. The very first scan on a device downloads the OCR files (a few MB) from a CDN, so it needs internet; later scans use the browser cache. Entering by hand needs no internet.
 - **Staff accounts**: the first admin comes from `pnpm seed`. The admin adds employees and drivers at `/internal/staf` and tells them their first password.
 - **Next.js 16**: route guards live in `src/proxy.ts` (formerly middleware). Read `node_modules/next/dist/docs/` before changing framework-level code.

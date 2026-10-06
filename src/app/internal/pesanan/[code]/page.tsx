@@ -62,28 +62,34 @@ export default async function StaffOrderPage({ params }: Props) {
         <div className="space-y-3 rounded-2xl border border-line bg-surface p-4">
           <div>
             <p className="font-semibold">{order.customer.name}</p>
-            <p className="font-mono text-sm text-ink-soft">+{order.customer.phone}</p>
+            <p className="font-mono text-sm text-ink-soft">
+              {order.customer.phone ? `+${order.customer.phone}` : "Tanpa nomor HP"}
+            </p>
           </div>
-          <div className="flex gap-3">
-            <a
-              href={`https://wa.me/${order.customer.phone}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="press flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line text-sm font-semibold hover:bg-brand-wash"
-            >
-              WhatsApp
-            </a>
-            <a
-              href={`tel:+${order.customer.phone}`}
-              className="press flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line text-sm font-semibold hover:bg-brand-wash"
-            >
-              Telepon
-            </a>
-          </div>
+          {order.customer.phone && (
+            <div className="flex gap-3">
+              <a
+                href={`https://wa.me/${order.customer.phone}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line text-sm font-semibold hover:bg-brand-wash"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={`tel:+${order.customer.phone}`}
+                className="press flex min-h-11 flex-1 items-center justify-center rounded-xl border border-line text-sm font-semibold hover:bg-brand-wash"
+              >
+                Telepon
+              </a>
+            </div>
+          )}
           <div className="border-t border-line pt-3">
             <p className="font-semibold">{order.address.label}</p>
             <p className="break-words text-ink-soft">{order.address.detail}</p>
-            <p className="mt-1 text-sm text-ink-soft">{formatKm(order.distanceM)} dari Alen Laundry</p>
+            {order.source === "online" && (
+              <p className="mt-1 text-sm text-ink-soft">{formatKm(order.distanceM)} dari Alen Laundry</p>
+            )}
           </div>
           {location && (
             <a
@@ -114,7 +120,12 @@ export default async function StaffOrderPage({ params }: Props) {
           <Line label="Berat timbangan" value={weighed ? formatKg(order.finalWeightKg!) : "Belum ditimbang"} />
           <Line label="Harga per kg" value={formatRupiah(order.pricePerKg)} />
           <Line label="Cucian" value={formatRupiah(order.subtotal)} />
-          <Line label="Jemput antar" value={order.deliveryFee === 0 ? "Gratis" : formatRupiah(order.deliveryFee)} />
+          <Line
+            label="Jemput antar"
+            value={order.source === "offline" ? "Langsung di toko" : order.deliveryFee === 0 ? "Gratis" : formatRupiah(order.deliveryFee)}
+          />
+          {order.notaRef && <Line label="Nomor nota kertas" value={order.notaRef} />}
+          {order.paperTotal !== undefined && <Line label="Total di nota kertas" value={formatRupiah(order.paperTotal)} />}
           <div className="flex justify-between border-t border-line pt-2 text-lg font-bold">
             <dt>{weighed ? "Total" : "Perkiraan total"}</dt>
             <dd className="font-mono">{formatRupiah(order.total)}</dd>

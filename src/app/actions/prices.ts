@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseRupiah } from "@/lib/format";
 import type { Prices } from "@/lib/pricing";
 import { getDb } from "@/server/db";
 import { requireStaff } from "@/server/session";
@@ -15,12 +16,6 @@ export type PricesFormState = {
 };
 
 const FIELDS: (keyof Prices)[] = ["washPerKg", "ironPerKg", "washIronPerKg", "deliveryStarter", "deliveryPerKm"];
-
-/** "10.000", "Rp 10.000" and "10000" all mean ten thousand. A comma is kept so "10,5" is rejected as a fraction. */
-function parseRupiah(text: string): number {
-  const cleaned = text.replace(/rp/gi, "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
-  return cleaned === "" ? NaN : Number(cleaned);
-}
 
 export async function savePricesAction(prev: PricesFormState, formData: FormData): Promise<PricesFormState> {
   const user = await requireStaff("/internal/harga", ["admin"]);

@@ -1,6 +1,7 @@
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: false
   sharp: false
+  tesseract.js: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - '@next/env@16.4.0'

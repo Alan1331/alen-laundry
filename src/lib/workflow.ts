@@ -38,6 +38,11 @@ export function canWeigh(role: Role): boolean {
   return role === "employee" || role === "admin";
 }
 
+/** Recording a walk-in order from a paper nota is front-of-house work, not driver work. */
+export function canRecordOffline(role: Role): boolean {
+  return role === "employee" || role === "admin";
+}
+
 export type TaskSection = { status: OrderStatus; title: string; empty: string };
 
 const SECTIONS: Record<OrderStatus, TaskSection | null> = {

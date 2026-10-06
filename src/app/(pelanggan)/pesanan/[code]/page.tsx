@@ -40,7 +40,7 @@ export default async function OrderDetailPage({ params }: Props) {
       <OrderTimeline order={order} />
 
       <section className="space-y-2">
-        <h2 className="text-lg font-bold">Alamat jemput</h2>
+        <h2 className="text-lg font-bold">{order.source === "offline" ? "Tempat pesanan" : "Alamat jemput"}</h2>
         <p className="font-semibold">{order.address.label}</p>
         <p className="break-words text-ink-soft">{order.address.detail}</p>
         {order.notes && (
@@ -83,7 +83,11 @@ function Nota({ order }: { order: OrderDoc }) {
           <Line label={weighed ? "Berat timbangan" : "Berat perkiraan"} value={formatKg(order.finalWeightKg ?? order.estimatedWeightKg)} />
           <Line label="Harga per kg" value={formatRupiah(order.pricePerKg)} />
           <Line label="Cucian" value={formatRupiah(order.subtotal)} />
-          <Line label={`Jemput antar (${formatKm(order.distanceM)})`} value={order.deliveryFee === 0 ? "Gratis" : formatRupiah(order.deliveryFee)} />
+          {order.source === "offline" ? (
+            <Line label="Pesanan" value="Langsung di toko" />
+          ) : (
+            <Line label={`Jemput antar (${formatKm(order.distanceM)})`} value={order.deliveryFee === 0 ? "Gratis" : formatRupiah(order.deliveryFee)} />
+          )}
         </dl>
 
         <div className="flex items-baseline justify-between border-t border-dashed border-current pt-3">

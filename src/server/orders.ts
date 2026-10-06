@@ -33,6 +33,9 @@ export type OrderDoc = {
   notes: string;
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: Date; by: string }[];
+  /** Offline orders only: the number written on the paper nota, and the total written on it. */
+  notaRef?: string;
+  paperTotal?: number;
   weighedBy?: string;
   weighedAt?: Date;
   paid: boolean;
@@ -49,7 +52,7 @@ export type CreateOrderResult =
 const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 /** "AL-261008-003": the date is the Jakarta calendar day, the number restarts each day. */
-async function nextOrderCode(db: Db, now: Date): Promise<string> {
+export async function nextOrderCode(db: Db, now: Date): Promise<string> {
   const day = new Date(now.getTime() + JAKARTA_OFFSET_MS).toISOString().slice(2, 10).replaceAll("-", "");
   const counter = await db
     .collection<{ _id: string; seq: number }>("counters")

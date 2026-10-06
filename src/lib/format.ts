@@ -25,3 +25,13 @@ export function formatDateTime(date: Date): string {
   }).format(date);
   return `${text} WIB`;
 }
+
+/**
+ * What a person typed for a rupiah amount: "6.000", "Rp 6.000" and "6000" are all six thousand.
+ * Blank gives NaN. A comma is kept as a decimal point so "10,5" is later rejected as a fraction.
+ */
+export function parseRupiah(text: string): number {
+  const cleaned = text.replace(/rp/gi, "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+  return cleaned === "" ? NaN : Number(cleaned);
+}
+

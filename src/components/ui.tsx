@@ -6,12 +6,15 @@ import { inputClass } from "./styles";
 export function Field({
   id,
   label,
+  badge,
   error,
   hint,
   children,
 }: {
   id: string;
   label: string;
+  /** Small note beside the label, for example that OCR was unsure of this field. */
+  badge?: ReactNode;
   error?: string;
   hint?: string;
   children: ReactNode;
@@ -20,6 +23,7 @@ export function Field({
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
+        {badge}
       </label>
       {children}
       {hint && !error && (

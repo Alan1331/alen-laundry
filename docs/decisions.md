@@ -16,7 +16,7 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 1. DONE `customer-ordering`: app scaffold, auth (customers and staff share one users collection), price settings with defaults, saved addresses, order creation with GPS + zone map + fee, "Pesanan saya".
 2. DONE `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
 3. DONE `landing-page`: public landing page.
-4. `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
+4. DONE `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
 5. `admin-dashboard-expenses`: expense log and analytics dashboard.
 
 ## Customer ordering (`customer-ordering`) — 2026-10-07
@@ -47,4 +47,13 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - The zone map moved to `src/components/zone-map.tsx` and is shared by the order form and the landing page (client only, loaded with `ssr: false`).
 - Motion: only the nota print-in (`.nota-print` in `globals.css`), defined inside `prefers-reduced-motion: no-preference`. Tailwind 4 `rotate-*` uses the CSS `rotate` property, so keyframes must not also rotate via `transform`.
 - No turnaround time or opening hours are promised anywhere; the owner has not stated them.
+
+## Offline receipts and OCR (`offline-receipts-ocr`) — 2026-10-07
+- Page `/internal/nota-offline` (employee and admin). Flow: photo or "Isi manual" → OCR → verification form → `createOfflineOrder` (`src/server/offline-orders.ts`) → redirect to the staff order page. Nothing is saved until the employee confirms; no photo is ever stored or uploaded.
+- OCR runs in the browser: `src/lib/ocr-client.ts` (`prepareImage` downsizes to 1600 px and boosts contrast; `readText` loads `tesseract.js` 7 with a dynamic import, languages `ind`+`eng`, and terminates the worker after use). Tesseract fetches its worker, core and language data from the library's default CDN on the first scan, then the browser caches them, so the first scan needs internet. To self-host, pass `workerPath`, `corePath` and `langPath` to `createWorker` in `readText`.
+- Parser `src/lib/receipt.ts` is pure and tolerant: every field is `found`, `guess` or `missing`, letters standing in for digits are repaired (and flagged `guess`), implausible values (weight outside 0,1 to 100 kg, amounts under Rp1.000 or over Rp9.999.999) are never `found`, and the shop header is ignored when picking the service. It has only been tuned on made-up text; real handwritten notas need samples from the owner.
+- Offline order shape: `source: "offline"`, status `antre`, already weighed (`finalWeightKg` = `estimatedWeightKg`), price from the current settings, `deliveryFee: 0`, `distanceM: 0`, no `location`, address "Di toko". The paper total is stored as `paperTotal` for audit only and never changes the price. `notaRef` is unique (partial unique index on string values) so a paper nota is recorded once. `notaDate` dates the order (Jakarta midday; today keeps the real time; no future dates, at most 365 days back) and so its code's day.
+- A phone that matches a registered `customer` links the order (`customer.userId`); staff accounts never link. `customer.phone` may be `""` for walk-ins, so staff and customer pages check `source` and phone before showing contact or distance details.
+- Gotchas: after editing shared `src/lib` modules, restart the dev server (a stale module cache once reported `canRecordOffline is not a function`). `parseRupiah` now lives in `src/lib/format.ts`. `pnpm-workspace.yaml` sets `esbuild` and `tesseract.js` install scripts to `false`.
+- Known open issue: a full `pnpm test` has silently reported fewer tests than expected a few times (a whole file missing, exit code 1 once). See `PROGRESS.md`.
 
