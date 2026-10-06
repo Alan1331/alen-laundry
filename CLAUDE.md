@@ -12,3 +12,5 @@ Website for Alen Laundry (Jatimulya, Tambun Selatan, Bekasi): landing page, cust
 - Knowledge file: docs/decisions.md
 - Active spec: SPEC.md at repo root, on feature branches only. Never merge it into the base branch.
 - Past specs exist only in git history. Do not recreate them.
+
+@AGENTS.md

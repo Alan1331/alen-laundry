@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/*
+  Palette comes from the nota: pink carbon-copy paper, blue-violet carbon ink,
+  and the soap-blue of a laundry bag.
+*/
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --ink: #1a2038;
+  --ink-soft: #566079;
+  --line: #cdd4e4;
+  --brand: #2c46d6;
+  --brand-strong: #2236ad;
+  --brand-wash: #e8ecfd;
+  --nota-paper: #f6dcd8;
+  --nota-ink: #3a3fa8;
+  --ok: #17794f;
+  --ok-wash: #e1f4ea;
+  --warn: #9a5b00;
+  --warn-wash: #fdf0d8;
+  --bad: #b3261e;
+  --bad-wash: #fbe5e3;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-wash: var(--brand-wash);
+  --color-nota-paper: var(--nota-paper);
+  --color-nota-ink: var(--nota-ink);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-bad: var(--bad);
+  --color-bad-wash: var(--bad-wash);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+/* Pressable things answer the thumb. */
+.press {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/*
+  The nota: pink carbon-copy paper with a torn bottom edge. Ink is slightly
+  doubled, the way a carbon copy never lines up perfectly.
+*/
+.nota-wrap {
+  filter: drop-shadow(0 2px 3px rgb(26 32 56 / 0.18));
+}
+.nota {
+  background: var(--nota-paper);
+  color: var(--nota-ink);
+  font-family: var(--font-mono);
+  text-shadow: 0.4px 0.4px 0 rgb(58 63 168 / 0.35);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}

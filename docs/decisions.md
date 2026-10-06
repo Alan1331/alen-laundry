@@ -13,8 +13,19 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - Roles: customer, employee, driver, admin. Admin can do everything employees and drivers can.
 
 ## Roadmap (epic split into sequential features)
-1. `customer-ordering`: app scaffold, auth (customers and staff share one users collection), price settings with defaults, saved addresses, order creation with GPS + zone map + fee, "Pesanan saya".
+1. DONE `customer-ordering`: app scaffold, auth (customers and staff share one users collection), price settings with defaults, saved addresses, order creation with GPS + zone map + fee, "Pesanan saya".
 2. `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
 3. `landing-page`: public landing page.
 4. `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
 5. `admin-dashboard-expenses`: expense log and analytics dashboard.
+
+## Customer ordering (`customer-ordering`) — 2026-10-07
+- Data (database `MONGODB_DB`): `users` (phone unique, scrypt hash, role, embedded `addresses` max 10), `sessions` (sha256 of cookie token, TTL on `expiresAt`), `settings` (`_id: "prices"`), `orders`, `counters`. Indexes are created idempotently on first `getDb()` (`src/server/db.ts`). `orders.source`, optional `customer.userId` and optional `location` already allow offline receipts.
+- Orders: `src/server/orders.ts`. Status enum and Indonesian labels in `src/lib/status.ts` (`menunggu_jemput → antre → diproses → siap_antar → diantar → selesai`, plus `dibatalkan`). Next features move `status` forward and append to `statusHistory`; a customer may cancel only from `menunggu_jemput`, enforced inside the update filter.
+- Pricing: server re-reads `settings` and recomputes with the pure `quote()` in `src/lib/pricing.ts`; client-sent prices are ignored. Distance is rounded to whole metres on both sides first. `finalWeightKg` is null until staff weigh; staff weighing must recompute `subtotal`/`total` (delivery fee stays as quoted).
+- Auth: `src/server/auth.ts` (services take a `Db`), `src/server/session.ts` (`requireCustomer`, `requireStaff`, cookie `alen_session`). `src/proxy.ts` only bounces requests with no cookie; pages always check the session. Customers see other customers' orders as 404.
+- Order codes `AL-YYMMDD-NNN`: Jakarta calendar day, per-day counter in `counters`.
+- Tests run against the real local MongoDB (`alen_laundry_test`, emptied per test, files run serially). `pnpm seed` creates default prices and the first admin from `ADMIN_PHONE`/`ADMIN_PASSWORD`.
+- Gotchas: never export class strings from a `"use client"` file for server components (they arrive as client references; shared strings are in `src/components/styles.ts`). Leaflet needs `setView` before `fitBounds`. Geolocation needs https or localhost. The React Compiler is on, so skip manual `useMemo`/`useCallback` unless needed.
+- Not built yet: staff status updates, admin prices UI, staff accounts management, landing page, offline receipts and OCR, expenses and dashboard.
+

@@ -1,1 +1,34 @@
-# alen-laundry
+# Alen Laundry
+
+Website for Alen Laundry, Jatimulya, Tambun Selatan, Bekasi. The interface is in Bahasa Indonesia.
+
+Built so far: customer accounts, saved addresses, ordering with a GPS-checked delivery zone map and live price, and "Pesanan saya". See `docs/decisions.md` for decisions and the roadmap.
+
+## Run it locally
+
+You need Node 24, pnpm and MongoDB Community running on `127.0.0.1:27017`.
+
+```bash
+pnpm install
+cp .env.example .env     # then set ADMIN_PHONE and ADMIN_PASSWORD
+pnpm seed                # default prices and the first admin account
+pnpm dev                 # http://localhost:3000
+```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Dev server |
+| `pnpm build` / `pnpm start` | Production build and server |
+| `pnpm test` | Vitest. Uses the `alen_laundry_test` database and empties it before each test |
+| `pnpm typecheck` | Generates route types, then runs `tsc` |
+| `pnpm lint` | ESLint |
+| `pnpm seed` | Stores default prices and creates the first admin if none exists. Safe to re-run |
+
+## Good to know
+
+- **GPS needs https.** Browsers only share location on `https://` or `localhost`, so the deployed site must use https.
+- **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/app/(pelanggan)/pesan/zone-map.tsx`.
+- **Prices** live in the `settings` collection (`_id: "prices"`). An admin screen for them comes with the staff portal.
+- **Next.js 16**: route guards live in `src/proxy.ts` (formerly middleware). Read `node_modules/next/dist/docs/` before changing framework-level code.
