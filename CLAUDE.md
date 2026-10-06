@@ -1,0 +1,14 @@
+# Alen Laundry
+
+Website for Alen Laundry (Jatimulya, Tambun Selatan, Bekasi): landing page, customer ordering portal, and internal portal for admin/employee/driver. All user-facing copy is Bahasa Indonesia.
+
+## Stack
+- Next.js (App Router, TypeScript) with pnpm
+- MongoDB Community, local at `mongodb://127.0.0.1:27017` (standalone, so no multi-document transactions)
+- See `docs/decisions.md` for lasting decisions and the feature roadmap.
+
+## Spec-driven workflow
+- Base branch: dev
+- Knowledge file: docs/decisions.md
+- Active spec: SPEC.md at repo root, on feature branches only. Never merge it into the base branch.
+- Past specs exist only in git history. Do not recreate them.
