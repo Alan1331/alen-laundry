@@ -17,3 +17,15 @@ export function safeNextPath(next: string | null | undefined): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
   return next;
 }
+
+/**
+ * Where an internal page should send this visitor instead of showing the page, or null to show it.
+ * Admin always passes. `allowed` narrows a page to some staff roles; empty means any staff.
+ */
+export function internalRedirect(user: { role: Role } | null, currentPath: string, allowed: Role[] = []): string | null {
+  if (!user) return `/masuk?next=${encodeURIComponent(currentPath)}`;
+  if (!isStaff(user.role)) return homePathFor(user.role);
+  if (allowed.length > 0 && user.role !== "admin" && !allowed.includes(user.role)) return homePathFor(user.role);
+  return null;
+}
+

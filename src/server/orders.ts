@@ -33,7 +33,11 @@ export type OrderDoc = {
   notes: string;
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: Date; by: string }[];
+  weighedBy?: string;
+  weighedAt?: Date;
   paid: boolean;
+  paidAt?: Date;
+  paidBy?: string;
   createdAt: Date;
   updatedAt: Date;
 };

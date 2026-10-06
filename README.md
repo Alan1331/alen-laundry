@@ -2,7 +2,7 @@
 
 Website for Alen Laundry, Jatimulya, Tambun Selatan, Bekasi. The interface is in Bahasa Indonesia.
 
-Built so far: customer accounts, saved addresses, ordering with a GPS-checked delivery zone map and live price, and "Pesanan saya". See `docs/decisions.md` for decisions and the roadmap.
+Built so far: customer accounts, saved addresses, ordering with a GPS-checked delivery zone map and live price, and "Pesanan saya". The internal portal (`/internal`) lets employees weigh and process laundry, drivers pick up and deliver, and the admin edit prices and manage staff. See `docs/decisions.md` for decisions and the roadmap.
 
 ## Run it locally
 
@@ -30,5 +30,6 @@ pnpm dev                 # http://localhost:3000
 
 - **GPS needs https.** Browsers only share location on `https://` or `localhost`, so the deployed site must use https.
 - **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/app/(pelanggan)/pesan/zone-map.tsx`.
-- **Prices** live in the `settings` collection (`_id: "prices"`). An admin screen for them comes with the staff portal.
+- **Prices** live in the `settings` collection (`_id: "prices"`). The admin edits them at `/internal/harga`.
+- **Staff accounts**: the first admin comes from `pnpm seed`. The admin adds employees and drivers at `/internal/staf` and tells them their first password.
 - **Next.js 16**: route guards live in `src/proxy.ts` (formerly middleware). Read `node_modules/next/dist/docs/` before changing framework-level code.

@@ -16,6 +16,8 @@ export type UserDoc = {
   passwordHash: string;
   role: Role;
   addresses: Address[];
+  /** Missing means active. Only staff accounts are ever switched off. */
+  active?: boolean;
   createdAt: Date;
 };
 
@@ -29,7 +31,7 @@ export type SessionUser = {
 
 type SessionDoc = { tokenHash: string; userId: ObjectId; expiresAt: Date };
 
-export type AuthError = "validation" | "phone_taken" | "invalid_credentials";
+export type AuthError = "validation" | "phone_taken" | "invalid_credentials" | "inactive";
 export type AuthResult =
   | { ok: true; user: SessionUser; token: string }
   | { ok: false; error: AuthError; message: string; field?: "name" | "phone" | "password" };
@@ -37,6 +39,7 @@ export type AuthResult =
 export const MESSAGES = {
   phone_taken: "Nomor ini sudah terdaftar",
   invalid_credentials: "Nomor atau kata sandi salah",
+  inactive: "Akun ini dinonaktifkan. Hubungi admin.",
 } as const;
 
 const registerSchema = z.object({
@@ -115,6 +118,8 @@ export async function loginWithPassword(
   const user = phone ? await db.collection<UserDoc>("users").findOne({ phone }) : null;
   const passwordOk = await verifyPassword(input.password, user?.passwordHash ?? (await DUMMY_HASH));
   if (!user || !passwordOk) return invalid;
+  // Said only after the password is right, so it can't be used to find out who has an account.
+  if (user.active === false) return { ok: false, error: "inactive", message: MESSAGES.inactive };
 
   return { ok: true, user: toSessionUser(user), token: await createSession(db, user._id) };
 }
@@ -125,7 +130,7 @@ export async function getUserByToken(db: Db, token: string): Promise<SessionUser
     .findOne({ tokenHash: hashToken(token), expiresAt: { $gt: new Date() } });
   if (!session) return null;
   const user = await db.collection<UserDoc>("users").findOne({ _id: session.userId });
-  return user ? toSessionUser(user) : null;
+  return user && user.active !== false ? toSessionUser(user) : null;
 }
 
 export async function destroySession(db: Db, token: string): Promise<void> {

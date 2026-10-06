@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { homePathFor, isStaff, type Role } from "@/lib/roles";
+import { homePathFor, internalRedirect, isStaff, type Role } from "@/lib/roles";
 import { SESSION_DAYS, destroySession, getUserByToken, type SessionUser } from "./auth";
 import { getDb } from "./db";
 
@@ -47,10 +47,7 @@ export async function requireCustomer(currentPath: string): Promise<SessionUser>
 /** For internal pages. Admin always passes; customers are sent to their own portal. */
 export async function requireStaff(currentPath: string, allowed: Role[] = []): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect(loginPath(currentPath));
-  if (!isStaff(user.role)) redirect(homePathFor(user.role));
-  if (allowed.length > 0 && user.role !== "admin" && !allowed.includes(user.role)) {
-    redirect(homePathFor(user.role));
-  }
+  const redirectTo = internalRedirect(user, currentPath, allowed);
+  if (redirectTo || !user) redirect(redirectTo ?? loginPath(currentPath));
   return user;
 }

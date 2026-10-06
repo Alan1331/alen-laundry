@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { OrderTimeline } from "@/components/order-timeline";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDateTime, formatKg, formatKm, formatRupiah } from "@/lib/format";
 import { SERVICE_LABELS } from "@/lib/pricing";
-import { STATUS_FLOW, STATUS_LABELS, STATUS_MESSAGES, type OrderStatus } from "@/lib/status";
+import { STATUS_MESSAGES } from "@/lib/status";
 import { getDb } from "@/server/db";
 import { getOrder, type OrderDoc } from "@/server/orders";
 import { requireCustomer } from "@/server/session";
@@ -36,7 +37,7 @@ export default async function OrderDetailPage({ params }: Props) {
 
       <Nota order={order} />
 
-      <Timeline order={order} />
+      <OrderTimeline order={order} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-bold">Alamat jemput</h2>
@@ -101,43 +102,5 @@ function Line({ label, value }: { label: string; value: string }) {
       <dt>{label}</dt>
       <dd className="text-right font-semibold">{value}</dd>
     </div>
-  );
-}
-
-function Timeline({ order }: { order: OrderDoc }) {
-  const reachedAt = new Map<OrderStatus, Date>();
-  for (const entry of order.statusHistory) if (!reachedAt.has(entry.status)) reachedAt.set(entry.status, entry.at);
-
-  const steps: OrderStatus[] =
-    order.status === "dibatalkan" ? order.statusHistory.map((entry) => entry.status) : STATUS_FLOW;
-
-  return (
-    <section aria-labelledby="timeline-heading" className="space-y-3">
-      <h2 id="timeline-heading" className="text-lg font-bold">
-        Perjalanan pesanan
-      </h2>
-      <ol className="space-y-0">
-        {steps.map((step, index) => {
-          const at = reachedAt.get(step);
-          const current = step === order.status;
-          return (
-            <li key={step} className="flex gap-3" aria-current={current ? "step" : undefined}>
-              <div className="flex flex-col items-center">
-                <span
-                  className={`mt-1.5 size-3.5 rounded-full border-2 ${
-                    at ? (step === "dibatalkan" ? "border-bad bg-bad" : "border-brand bg-brand") : "border-line bg-surface"
-                  }`}
-                />
-                {index < steps.length - 1 && <span className={`w-0.5 flex-1 ${at ? "bg-brand/40" : "bg-line"}`} />}
-              </div>
-              <div className="pb-5">
-                <p className={`font-semibold ${at ? "" : "text-ink-soft"}`}>{STATUS_LABELS[step]}</p>
-                {at && <p className="text-sm text-ink-soft">{formatDateTime(at)}</p>}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
   );
 }

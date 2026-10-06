@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "mongodb";
-import { homePathFor, safeNextPath } from "@/lib/roles";
+import { homePathFor, internalRedirect, safeNextPath } from "@/lib/roles";
 import { DEFAULT_PRICES } from "@/lib/pricing";
 import {
   destroySession,
@@ -138,3 +138,30 @@ describe("price settings [customer-ordering/AC-17]", () => {
     expect(await getPrices(db)).toEqual({ ...DEFAULT_PRICES, washPerKg: 6500 });
   });
 });
+
+describe("who may open internal pages [staff-workflow/AC-1]", () => {
+  it("sends visitors who are not signed in to sign in, and back afterwards", () => {
+    expect(internalRedirect(null, "/internal/pesanan")).toBe("/masuk?next=%2Finternal%2Fpesanan");
+  });
+
+  it("sends customers to their own orders", () => {
+    expect(internalRedirect({ role: "customer" }, "/internal")).toBe("/pesanan");
+    expect(internalRedirect({ role: "customer" }, "/internal/harga", ["admin"])).toBe("/pesanan");
+  });
+
+  it("lets any staff into general pages, and the admin into everything", () => {
+    for (const role of ["employee", "driver", "admin"] as const) {
+      expect(internalRedirect({ role }, "/internal")).toBeNull();
+    }
+    expect(internalRedirect({ role: "admin" }, "/internal/harga", ["admin"])).toBeNull();
+    expect(internalRedirect({ role: "admin" }, "/internal/anything", ["driver"])).toBeNull();
+  });
+
+  it("keeps employees and drivers out of admin-only pages", () => {
+    for (const path of ["/internal/harga", "/internal/staf"]) {
+      expect(internalRedirect({ role: "employee" }, path, ["admin"])).toBe("/internal");
+      expect(internalRedirect({ role: "driver" }, path, ["admin"])).toBe("/internal");
+    }
+  });
+});
+

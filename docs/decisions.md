@@ -14,7 +14,7 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 
 ## Roadmap (epic split into sequential features)
 1. DONE `customer-ordering`: app scaffold, auth (customers and staff share one users collection), price settings with defaults, saved addresses, order creation with GPS + zone map + fee, "Pesanan saya".
-2. `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
+2. DONE `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
 3. `landing-page`: public landing page.
 4. `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
 5. `admin-dashboard-expenses`: expense log and analytics dashboard.
@@ -27,5 +27,16 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - Order codes `AL-YYMMDD-NNN`: Jakarta calendar day, per-day counter in `counters`.
 - Tests run against the real local MongoDB (`alen_laundry_test`, emptied per test, files run serially). `pnpm seed` creates default prices and the first admin from `ADMIN_PHONE`/`ADMIN_PASSWORD`.
 - Gotchas: never export class strings from a `"use client"` file for server components (they arrive as client references; shared strings are in `src/components/styles.ts`). Leaflet needs `setView` before `fitBounds`. Geolocation needs https or localhost. The React Compiler is on, so skip manual `useMemo`/`useCallback` unless needed.
-- Not built yet: staff status updates, admin prices UI, staff accounts management, landing page, offline receipts and OCR, expenses and dashboard.
+- Not built yet in this feature: see the staff workflow entry below.
+
+## Staff workflow (`staff-workflow`) — 2026-10-07
+- Rules live in `src/lib/workflow.ts` (`MOVES`, `movesFor`, `canWeigh`, `sectionsFor`); the admin may do every move. Flow: driver `menunggu_jemput → antre` (pickup), employee weighs then `antre → diproses → siap_antar`, driver `siap_antar → diantar → selesai`. Moves are one step forward only. Staff cannot cancel orders (customers can, from `menunggu_jemput`).
+- Services: `src/server/staff-orders.ts` (`advanceOrder`, `weighOrder`, `markPaid`, staff lists), `src/server/staff.ts` (accounts), `updatePrices` in `src/server/settings.ts`. Each takes the acting `SessionUser` and re-checks the role; actions in `src/app/actions/` only call `requireStaff` and a service. Page gating is the pure `internalRedirect()` in `src/lib/roles.ts`.
+- Concurrency: every status update filters on the expected current status (and, for starting work, on `finalWeightKg != null`), so two simultaneous taps cannot both win.
+- Weighing: 2 to 100 kg in 0,1 steps; the 2 kg order minimum also applies to billed weight. It recomputes `subtotal` and `total` from the order's own `pricePerKg` snapshot; the delivery fee is unchanged. Work cannot start (`antre → diproses`) until weighed; re-weighing is allowed in `antre` and `diproses`.
+- Payment: `paid`, `paidAt`, `paidBy` are set once by any staff member (not for cancelled orders); the customer's nota then shows "Lunas".
+- Accounts: `users.active` (missing means active). Deactivating deletes the person's sessions and `getUserByToken` also refuses inactive users. "Akun ini dinonaktifkan" is shown only after a correct password. Admins cannot deactivate themselves. There is no staff or customer password reset yet.
+- Prices: whole rupiah, 1.000 to 1.000.000 (per-km fee 0 to 1.000.000); changes affect new orders only. `/internal/harga` accepts "Rp 6.000", "6.000" or "6000".
+- Gotchas: tests use `createTestUser` (it normalizes phones, and users get no `active` field on purpose). Vitest timeouts are 20 s because scrypt is slow on a busy machine. After resizing the browser pane, reload before taking a screenshot or the capture is a zoomed crop.
+- Not built yet: staff cancelling orders, password reset, notifications, landing page, offline receipts and OCR, expenses and dashboard.
 

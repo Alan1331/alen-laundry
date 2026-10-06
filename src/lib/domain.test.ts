@@ -3,6 +3,7 @@ import { distanceMeters, LAUNDRY_LOCATION } from "./geo";
 import { DEFAULT_PRICES, quote, weightSchema } from "./pricing";
 import { normalizePhone } from "./phone";
 import { formatKm, formatRupiah } from "./format";
+import { sectionsFor } from "./workflow";
 
 const P = DEFAULT_PRICES;
 const wash = (distanceM: number, weightKg = 3) =>
@@ -86,3 +87,14 @@ describe("formatting", () => {
     expect(formatKm(7200)).toBe("7,2 km");
   });
 });
+
+describe("task lists by role [staff-workflow/AC-11]", () => {
+  const statuses = (role: "employee" | "driver" | "admin") => sectionsFor(role).map((section) => section.status);
+
+  it("shows each role its own work, and the admin all of it, in the order the laundry moves", () => {
+    expect(statuses("driver")).toEqual(["menunggu_jemput", "siap_antar", "diantar"]);
+    expect(statuses("employee")).toEqual(["antre", "diproses"]);
+    expect(statuses("admin")).toEqual(["menunggu_jemput", "antre", "diproses", "siap_antar", "diantar"]);
+  });
+});
+
