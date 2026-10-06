@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -15,9 +16,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "Alen Laundry",
-  description:
-    "Laundry kiloan di Jatimulya, Tambun Selatan. Pesan jemput antar dari rumah.",
+  description: "Laundry kiloan di Jatimulya, Tambun Selatan. Pesan jemput antar dari rumah.",
 };
 
 export const viewport: Viewport = { themeColor: "#2c46d6" };

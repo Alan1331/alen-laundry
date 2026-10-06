@@ -90,7 +90,7 @@ function Nota({ order }: { order: OrderDoc }) {
           <p className="font-semibold">{weighed ? "Total" : "Perkiraan total"}</p>
           <p className="text-2xl font-semibold">{formatRupiah(order.total)}</p>
         </div>
-        {!weighed && <p className="text-xs">Harga final menyesuaikan hasil timbangan saat cucian dijemput.</p>}
+        {!weighed && <p className="text-xs">Harga final menyesuaikan hasil timbangan setelah cucianmu sampai di tempat kami.</p>}
       </article>
     </div>
   );

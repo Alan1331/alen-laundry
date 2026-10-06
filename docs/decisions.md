@@ -15,7 +15,7 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 ## Roadmap (epic split into sequential features)
 1. DONE `customer-ordering`: app scaffold, auth (customers and staff share one users collection), price settings with defaults, saved addresses, order creation with GPS + zone map + fee, "Pesanan saya".
 2. DONE `staff-workflow`: internal portal, employee backlog and status updates, driver pickup/delivery, admin manages staff and prices, payment marking.
-3. `landing-page`: public landing page.
+3. DONE `landing-page`: public landing page.
 4. `offline-receipts-ocr`: employee records offline orders from paper receipts with Tesseract.js assist.
 5. `admin-dashboard-expenses`: expense log and analytics dashboard.
 
@@ -38,5 +38,13 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - Accounts: `users.active` (missing means active). Deactivating deletes the person's sessions and `getUserByToken` also refuses inactive users. "Akun ini dinonaktifkan" is shown only after a correct password. Admins cannot deactivate themselves. There is no staff or customer password reset yet.
 - Prices: whole rupiah, 1.000 to 1.000.000 (per-km fee 0 to 1.000.000); changes affect new orders only. `/internal/harga` accepts "Rp 6.000", "6.000" or "6000".
 - Gotchas: tests use `createTestUser` (it normalizes phones, and users get no `active` field on purpose). Vitest timeouts are 20 s because scrypt is slow on a busy machine. After resizing the browser pane, reload before taking a screenshot or the capture is a zoomed crop.
-- Not built yet: staff cancelling orders, password reset, notifications, landing page, offline receipts and OCR, expenses and dashboard.
+- Not built yet: staff cancelling orders, password reset, notifications, offline receipts and OCR, expenses and dashboard.
+
+## Landing page (`landing-page`) — 2026-10-07
+- `/` is a server component reading `getPrices()`, so the nota hero, the fee rule, the worked example and the FAQ all follow the admin's prices. Pure helpers (`priceRows`, `feeRule`, `headerLinkFor`, `jsonLd`) are in `src/lib/landing.ts`; business facts are in `src/lib/business.ts`.
+- Owner to fill in: `BUSINESS.whatsapp` and `BUSINESS.hours` in `src/lib/business.ts`. Both are `null` on purpose and the page hides them until set; never put a placeholder number there, because the page would publish it.
+- `SITE_URL` (optional env, default `http://localhost:3000`) feeds `metadataBase`, the sitemap and robots. Set it when deploying. `robots` blocks `/internal`, `/pesan`, `/pesanan`, `/profil`, `/masuk`, `/daftar`.
+- The zone map moved to `src/components/zone-map.tsx` and is shared by the order form and the landing page (client only, loaded with `ssr: false`).
+- Motion: only the nota print-in (`.nota-print` in `globals.css`), defined inside `prefers-reduced-motion: no-preference`. Tailwind 4 `rotate-*` uses the CSS `rotate` property, so keyframes must not also rotate via `transform`.
+- No turnaround time or opening hours are promised anywhere; the owner has not stated them.
 

@@ -24,7 +24,7 @@ import type { Address } from "@/server/auth";
 import { useLocation } from "./use-location";
 
 // Leaflet needs `window`, so the map only loads in the browser.
-const ZoneMap = dynamic(() => import("./zone-map"), {
+const ZoneMap = dynamic(() => import("@/components/zone-map"), {
   ssr: false,
   loading: () => <div className="h-72 w-full animate-pulse bg-brand-wash" />,
 });

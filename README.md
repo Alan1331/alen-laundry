@@ -28,8 +28,9 @@ pnpm dev                 # http://localhost:3000
 
 ## Good to know
 
+- **Before going public**, fill in `whatsapp` and `hours` in `src/lib/business.ts` (the landing page hides them until they are set) and set `SITE_URL` in `.env`.
 - **GPS needs https.** Browsers only share location on `https://` or `localhost`, so the deployed site must use https.
-- **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/app/(pelanggan)/pesan/zone-map.tsx`.
+- **Map tiles** come from the public OpenStreetMap server. If traffic grows, switch to a tile provider (for example MapTiler) in `src/components/zone-map.tsx`.
 - **Prices** live in the `settings` collection (`_id: "prices"`). The admin edits them at `/internal/harga`.
 - **Staff accounts**: the first admin comes from `pnpm seed`. The admin adds employees and drivers at `/internal/staf` and tells them their first password.
 - **Next.js 16**: route guards live in `src/proxy.ts` (formerly middleware). Read `node_modules/next/dist/docs/` before changing framework-level code.

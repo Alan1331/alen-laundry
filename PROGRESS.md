@@ -38,19 +38,30 @@ Branch `feature/staff-workflow` (squash-merged into `dev`). Lasting decisions: `
 - T6 verify: 91 tests, typecheck, lint and production build green; traceability reports no gaps (AC-12 checked by eye at 390 px). Browser-verified flows: driver pickup, employee weigh/start/ready, driver deliver, mark paid (the customer then sees Selesai, Lunas, 3,5 kg, Rp43.500); employee and customer bounced from admin pages; invalid and valid price edits; staff create, duplicate phone, deactivate, blocked sign-in. The dev DB was cleaned afterwards and prices reset to the defaults.
 - Honest note: one full test run failed all 10 tests in `staff.test.ts` and I could not reproduce it in 5 later runs. Most likely cause is CPU contention from the dev server recompiling during scrypt-heavy tests; timeouts raised to 20 s. If it comes back, capture the output.
 
-## landing-page — PLANNED (next)
-Goal: the public face of Alen Laundry at `/`, in Bahasa Indonesia, taking a visitor from "what is this" to "Pesan laundry" in one scroll.
+## landing-page — DONE (2026-10-07)
+Branch `feature/landing-page` (squash-merged into `dev`). Lasting decisions: `docs/decisions.md`.
+- T1 `src/lib/business.ts` (facts, maps and WhatsApp links) and `src/lib/landing.ts` (price rows, fee rule with a worked example, header link, JSON-LD).
+- T2 `/`: header, hero with the pink nota showing live prices (prints in once, off under reduced motion), how it works, FAQ, closing call to action.
+- T3 delivery-area section with the shared zone map and the same facts as text; metadata, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`; `SITE_URL` env.
+- T4 verify: 102 tests, typecheck, lint, production build green; traceability reports no gaps. Browser-verified: 360 px has no horizontal scroll; changing prices in the database changed the nota, the fee rule, the example (Rp22.500) and the FAQ; robots, sitemap, JSON-LD, title and `lang="id"` correct; reduced-motion rule exists only inside `no-preference`. Desktop (1280 px) shows two columns.
+- Found by browser testing and fixed: the nota heading wrapped at 360 px (stamp too wide), the fee row label wrapped.
+- Left for the owner: WhatsApp number and opening hours in `src/lib/business.ts` (hidden until set), `SITE_URL` when deploying, and any logo or photos.
+- Dev DB: prices were changed for the live-price check and restored to the defaults with `pnpm seed`.
+
+## offline-receipts-ocr — PLANNED (next)
+Goal: an employee can turn a paper nota from a walk-in customer into an order in the system in under a minute, with OCR doing the typing and the employee confirming every field.
 
 Approach (assumptions made by the loop; confirm or change at the next gate):
-- **Design direction**: carry the nota (pink carbon-copy paper, carbon-ink type, torn edge) from the order page into the hero as the one memorable element: a real-looking nota showing today's prices from the database, so the page is both brand and price list. Everything around it stays quiet (cool white, soap-blue accents). Plus Jakarta Sans and IBM Plex Mono as already loaded; no new fonts.
-- **Sections** (only what a visitor needs): hero (headline, nota with live prices, "Pesan laundry" and "Masuk"), how it works (4 steps that mirror the real statuses: dijemput, ditimbang, dicuci, diantar), delivery area (5 km free, 5 to 10 km fee from live settings, the Leaflet zone map reused read-only), where we are (address and a Google Maps link built from the pin), contact (WhatsApp link) and a short FAQ (minimum 2 kg, payment on pickup or delivery, area).
-- **Data**: prices from `getPrices()` (server component). Business facts in one file `src/lib/business.ts` (name, address and coordinates are known; the WhatsApp number and opening hours are PLACEHOLDERS the owner must fill in).
-- **Open questions for the owner**: the laundry's WhatsApp number, opening hours, any logo or photos, any tagline.
-- **SEO and basics**: metadata, `lang="id"`, Open Graph text, JSON-LD `LaundryOrDryCleaner` with address and geo, `robots` and `sitemap`.
-- **Motion**: one orchestrated moment only (the nota printing in on load), static under reduced motion; everything else static.
+- **OCR engine**: Tesseract.js in the browser (the owner's choice), languages Indonesian + English. The language data is served from `public/` so it works without a CDN and offline. Photos never leave the device; only the confirmed fields reach the server. The image is not stored.
+- **Flow** at `/internal/nota-offline` (employee and admin): take or choose a photo (`accept="image/*" capture="environment"`), light preprocessing (downscale, grayscale, contrast) in a canvas, run OCR with a progress bar, then a verification form next to the photo and the raw text. "Isi manual" skips OCR entirely, so a bad photo never blocks work.
+- **Parser** (pure, `src/lib/receipt.ts`, the part worth testing hard): from OCR text find name, phone (08xx or 628xx, tolerant of spaces and OCR mix-ups like O for 0), service (cuci, setrika, cuci+setrika, "cs"), weight (kg, comma or dot), total (Rp, dotted thousands) and nota date. Every field gets a confidence (found, guessed, missing); guessed and missing fields are highlighted for the employee.
+- **Saving**: `createOfflineOrder(db, actor, input)`: `source: "offline"`, no customer account (name and phone only), no location, `distanceM: 0`, `deliveryFee: 0`; service, weight and price validated the same way as online orders; status starts at `antre` (the laundry is already at the store) with `finalWeightKg` set when the nota has a weight, so work can begin; the code follows the usual `AL-YYMMDD-NNN`. Price is calculated from current settings and shown next to "Harga di nota"; if they differ the employee chooses which to keep and the choice is recorded. Optional "Sudah dibayar" toggle sets `paid`.
+- **Customer linking**: if the phone matches a registered customer the order is linked to them, so it shows in their "Pesanan saya".
+- **Reuse**: `quote` and price snapshots, `advanceOrder` rules, `markPaid`, `OrderRow`, `Field`, `styles.ts`, `normalizePhone`.
+- **Open questions for the owner**: 3 to 5 photos of real paper notas (handwritten or printed? what fields, in what order?). The parser is tuned to the actual format, and handwriting recognition by Tesseract is weak, so manual correction will be the normal case for handwriting.
 
-Target acceptance criteria (draft): `/` renders without sign-in and shows the three current per-kg prices and both delivery fees from settings (change a price and the page changes); the primary button goes to `/pesan` (signed-out visitors pass through sign-in and come back); signed-in customers see "Pesanan saya" instead of "Masuk" and staff see "Portal internal"; address, map link and WhatsApp link are correct; the layout works at 360 px with no horizontal scroll; no console errors; metadata and JSON-LD present; reduced motion shows the nota static.
+Target acceptance criteria (draft): parser extracts each field from representative OCR text (clean, noisy, missing fields, odd number formats) and marks confidence correctly; employee can create an offline order from a photo with every field editable and nothing saved before confirmation; manual entry works with no photo and no OCR; invalid input is refused server-side (service, weight 2 to 100 in 0,1 steps, phone, price); offline orders appear in the staff lists and flow through weigh/process/ready/deliver like online ones; a matching registered phone links the order to that customer; price mismatch between nota and settings is surfaced and the choice is recorded; drivers cannot use the page; OCR failure or a huge image shows a clear message and falls back to manual; page works at 360 px.
 
-Out of scope for it: blog, testimonials, online chat, payments, multiple languages.
+Out of scope for it: storing nota photos, batch scanning, handwriting model training, customer notifications, expenses and the dashboard.
 
-Next loop turn: `git switch dev`, `git switch -c feature/landing-page`, write SPEC.md from the plan above, run the gate, then build.
+Next loop turn: `git switch dev`, `git switch -c feature/offline-receipts-ocr`, write SPEC.md from the plan above, run the gate, then build. Install `tesseract.js` and check its Next 16 / Turbopack worker setup in the docs first.
