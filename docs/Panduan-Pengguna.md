@@ -207,8 +207,10 @@ Buka menu **Semua pesanan** untuk melihat 100 pesanan terbaru. Tekan salah satu 
 Untuk pelanggan yang datang ke toko dengan nota kertas:
 
 1. Buka menu **Nota offline**.
-2. Tekan **Foto nota**, lalu potret nota kertasnya (atau pilih dari galeri).
-   - Foto nota yang **terang dan lurus**, dengan tulisan memenuhi layar.
+2. Tekan **Foto nota**. Kamera belakang langsung terbuka di layar (pertama kali, tekan **Izinkan** saat diminta izin kamera).
+   - Pas-kan nota di dalam bingkai putus-putus. Pegang HP lurus di atas nota, di tempat yang terang.
+   - Tekan **Ambil foto**. Kalau tulisan di foto buram atau terpotong, tekan **Foto ulang**. Kalau sudah jelas, tekan **Pakai foto ini**.
+   - Sudah punya foto notanya? Tekan **Pilih dari galeri** sebagai ganti **Foto nota**.
    - Website membaca tulisan di foto. Ini bisa memakan beberapa detik. Foto hanya diproses di HP ini dan tidak dikirim ke mana pun.
 3. Form akan terisi otomatis. **Periksa setiap isian dengan nota aslinya:**
    - **Perlu dicek** berarti bacaannya belum pasti.
@@ -226,6 +228,8 @@ Untuk pelanggan yang datang ke toko dengan nota kertas:
 Tidak perlu foto? Tekan **Isi manual** dan ketik semuanya sendiri.
 
 > **Hal yang perlu diketahui:**
+> - Kalau muncul "Izin kamera ditolak", izinkan kamera untuk website ini di pengaturan browser, lalu tekan **Foto nota** lagi. Sementara itu, **Pilih dari galeri** dan **Isi manual** tetap bisa dipakai.
+> - Kamera hanya bisa dibuka kalau alamat website diawali `https://`.
 > - Scan pertama di sebuah HP butuh internet untuk mengunduh pembaca tulisan. Setelah itu lebih cepat.
 > - Tulisan tangan sering sulit dibaca mesin. Wajar kalau beberapa isian harus diperbaiki.
 > - Satu nomor nota hanya bisa dicatat sekali. Kalau muncul "Nota ini sudah tercatat sebagai AL-…", nota tersebut sudah pernah dimasukkan.

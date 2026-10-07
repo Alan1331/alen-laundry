@@ -5,10 +5,12 @@ import { secondaryButtonClass } from "@/components/styles";
 import { prepareImage, readText, type OcrJob } from "@/lib/ocr-client";
 import type { Prices } from "@/lib/pricing";
 import { parseReceipt, type ParsedReceipt } from "@/lib/receipt";
+import { CameraCapture } from "./camera-capture";
 import { OfflineForm } from "./offline-form";
 
 type Stage =
   | { kind: "choose"; error: string | null }
+  | { kind: "camera" }
   | { kind: "reading"; percent: number; label: string }
   | { kind: "form"; parsed: ParsedReceipt | null; ocrText: string | null; notice: string | null };
 
@@ -38,7 +40,7 @@ export function OfflineFlow({ prices }: { prices: Prices }) {
     setStage({ kind: "form", parsed: null, ocrText: null, notice: null });
   }
 
-  async function onPhoto(file: File) {
+  async function onPhoto(file: Blob) {
     setPhotoUrl(URL.createObjectURL(file));
     setStage({ kind: "reading", percent: 0, label: "Menyiapkan foto…" });
 
@@ -96,6 +98,16 @@ export function OfflineFlow({ prices }: { prices: Prices }) {
     );
   }
 
+  if (stage.kind === "camera") {
+    return (
+      <CameraCapture
+        onUse={(photo) => void onPhoto(photo)}
+        onCancel={restart}
+        onFail={(message) => setStage({ kind: "choose", error: message })}
+      />
+    );
+  }
+
   if (stage.kind === "reading") {
     return (
       <div className="space-y-4" aria-live="polite">
@@ -124,11 +136,18 @@ export function OfflineFlow({ prices }: { prices: Prices }) {
           {stage.error}
         </p>
       )}
-      <label
-        htmlFor="nota-photo"
-        className="press flex min-h-14 cursor-pointer items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-white hover:bg-brand-strong has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+      <button
+        type="button"
+        onClick={() => setStage({ kind: "camera" })}
+        className="press flex min-h-14 w-full items-center justify-center rounded-xl bg-brand px-5 text-base font-semibold text-white hover:bg-brand-strong"
       >
         Foto nota
+      </button>
+      <label
+        htmlFor="nota-photo"
+        className={`${secondaryButtonClass} w-full cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand`}
+      >
+        Pilih dari galeri
         <input
           id="nota-photo"
           type="file"

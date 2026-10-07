@@ -73,3 +73,10 @@ Lasting decisions and contracts. Newest feature entries go at the bottom.
 - Indonesian comma everywhere: all three weight boxes use `WeightInput` (`src/components/weight-input.tsx`), which shows the placeholder "Contoh: 2,5" when empty and turns a typed "." into "," (`cleanWeightText` in `src/lib/format.ts`). Parsing and stepping are pure in `src/lib/weight.ts`. Use `WeightInput` for any new weight field.
 - The staff weigh box is prefilled with the customer's estimate, so the staff rule has to accept whatever the customer rule accepts.
 
+## In-page camera for notas (`camera-capture`) — 2026-10-07
+- "Foto nota" on `/internal/nota-offline` opens `CameraCapture` (`src/app/internal/nota-offline/camera-capture.tsx`): a full-screen `role="dialog"` with a live `getUserMedia` view, a frame guide, "Ambil foto"/"Batal", then a still with "Pakai foto ini"/"Foto ulang". The shot is a JPEG blob of the full video frame that goes into the same `prepareImage` → OCR path as a gallery file; nothing is uploaded. "Pilih dari galeri" is the second button.
+- Constraints and error wording are pure in `src/lib/camera.ts` (`CAMERA_CONSTRAINTS` uses `ideal` only, so phones that cannot meet 1920×1080 or have no back camera still open; `cameraProblem` + `cameraMessage`). A failed start returns to the start screen with the message; gallery and manual stay available.
+- The stream lives in an effect keyed on the current shot, and its cleanup stops every track, so the camera light goes off on shot, cancel, error and unmount. The view is full screen on purpose: inline, the shutter fell below the fold on a 375×812 phone.
+- Camera access needs a secure context: https (the VS Code tunnel, a real deployment) or localhost. A plain `http://192.168.x.x` address always lands on the "insecure" message.
+- Testing without a camera: the Browser pane blocks capture, so replace `navigator.mediaDevices.getUserMedia` in the page with a `canvas.captureStream()` stub to exercise the flow.
+

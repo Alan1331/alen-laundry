@@ -5,9 +5,9 @@ const MAX_SIDE_PX = 1600;
 
 /**
  * Shrinks the photo and turns it into higher-contrast greyscale, which makes Tesseract faster and
- * more accurate on phone photos. The original file is untouched and never uploaded.
+ * more accurate on phone photos. The original (a gallery file or a camera shot) is untouched and never uploaded.
  */
-export async function prepareImage(file: File): Promise<Blob> {
+export async function prepareImage(file: Blob): Promise<Blob> {
   if (file.size > MAX_PHOTO_BYTES) throw new Error("Foto terlalu besar (maksimal 15 MB).");
 
   let bitmap: ImageBitmap;

@@ -281,7 +281,8 @@ Allowed moves (one step forward only):
 
 | ID | Requirement |
 |---|---|
-| FR-12.1 | Employees and the admin start with "Foto nota" (camera or gallery) or "Isi manual". Drivers cannot use this page. |
+| FR-12.1 | Employees and the admin start with "Foto nota" (in-page camera), "Pilih dari galeri" or "Isi manual". Drivers cannot use this page. |
+| FR-12.1a | **In-page camera.** "Foto nota" opens a full-screen live view of the back camera inside the app, with a frame guide, "Ambil foto" and "Batal" (Escape also cancels). A shot shows as a still with "Pakai foto ini" (starts reading) and "Foto ulang". The camera is switched off whenever the live view is left. Browsers allow the camera only on https or localhost. If it cannot start (permission refused, no camera, camera busy, plain-http address, unsupported browser), the start screen shows a specific message and the gallery and manual options remain. |
 | FR-12.2 | **OCR in the browser.** The photo is shrunk to at most 1600 px, converted to high-contrast greyscale and read by Tesseract.js (Indonesian and English) on the device, with a progress bar and a cancel button. The photo is never uploaded or stored. Photos over 15 MB, or files that are not images, are refused with a message. |
 | FR-12.3 | The OCR text is parsed into name, phone, service, weight, total and date. Each field is marked "found", "guess" or "missing"; the form shows "Perlu dicek" (guess) or "Tidak terbaca" (missing) beside the field. The raw text is available under "Teks hasil baca foto". |
 | FR-12.4 | Parser rules: letters read in place of digits in phone numbers (O, I, l, S, B) are repaired and marked "guess"; a weight needs a kg unit to be "found" (a "Berat" line without unit is a "guess"); an amount on a total, jumlah or bayar line is "found", otherwise the largest amount is a "guess"; weights outside 0,1 to 100 kg and amounts outside Rp1.000 to Rp9.999.999 are never accepted; the shop's own header is not taken as the customer's service; dates in numeric (07/10/2026, 7-10-26) or Indonesian month formats (7 Okt 2026) are read. |
@@ -427,6 +428,7 @@ Each action re-checks the session and role and validates input on the server bef
 | OpenStreetMap tiles | Zone maps | Public tile server with attribution; heavy traffic needs a tile provider. |
 | Tesseract.js CDN | OCR worker, engine and language data | Downloaded on the first scan per device, then cached by the browser. Self-hosting is possible. |
 | Browser Geolocation | Customer location | Requires HTTPS (or localhost) and the customer's permission. |
+| Browser camera (getUserMedia) | Photographing paper notas | Requires HTTPS (or localhost) and the employee's permission. The photo stays on the device. |
 | Google Maps (links) | Laundry pin, driving directions | Opened in a new tab; no data sent by the system. |
 | WhatsApp (`wa.me` links) | Contact customer; laundry contact on the landing page | Opened in a new tab. |
 
@@ -469,7 +471,7 @@ Each action re-checks the session and role and validates input on the server bef
 
 ## 10. Verification
 
-The automated suite (Vitest against a real local MongoDB test database) has 214 tests in 16 files, covering pricing and zones, phone and weight rules, accounts and sessions, addresses, ordering, the order state machine and its permissions, weighing, payment, prices, staff accounts, the receipt parser, walk-in orders, periods, expenses and dashboard statistics (including Jakarta-midnight boundaries), chart maths and the search-engine files. Type checking, linting and a production build pass. Each feature was also exercised by hand in a browser at phone size.
+The automated suite (Vitest against a real local MongoDB test database) has 218 tests in 17 files, covering pricing and zones, phone and weight rules, accounts and sessions, addresses, ordering, the order state machine and its permissions, weighing, payment, prices, staff accounts, the receipt parser, camera start-up messages, walk-in orders, periods, expenses and dashboard statistics (including Jakarta-midnight boundaries), chart maths and the search-engine files. Type checking, linting and a production build pass. Each feature was also exercised by hand in a browser at phone size.
 
 ---
 
