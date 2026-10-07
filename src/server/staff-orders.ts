@@ -79,7 +79,7 @@ export async function weighOrder(
 
   const parsed = finalWeightSchema.safeParse(weightKg);
   if (!parsed.success) return { ok: false, error: "invalid_weight", message: parsed.error.issues[0].message };
-  const weight = Math.round(parsed.data * 10) / 10;
+  const weight = Math.round(parsed.data * 100) / 100;
 
   const order = await orders(db).findOne({ code });
   if (!order) return fail("not_found");

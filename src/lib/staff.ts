@@ -1,16 +1,17 @@
 import { z } from "zod";
 import { formatRupiah } from "./format";
 import { normalizePhone } from "./phone";
+import { DECIMALS_MESSAGE, hasAllowedDecimals } from "./pricing";
 
 export const MIN_FINAL_WEIGHT_KG = 2;
 export const MAX_FINAL_WEIGHT_KG = 100;
 
-/** Scale reading, in 0,1 kg steps. */
+/** Scale reading: 2 to 100 kg, up to 2 decimals like the customer's estimate. */
 export const finalWeightSchema = z
   .number({ error: "Isi berat hasil timbangan" })
   .min(MIN_FINAL_WEIGHT_KG, `Berat minimal ${MIN_FINAL_WEIGHT_KG} kg (batas minimum pesanan)`)
   .max(MAX_FINAL_WEIGHT_KG, `Berat maksimal ${MAX_FINAL_WEIGHT_KG} kg`)
-  .refine((kg) => Math.abs(kg * 10 - Math.round(kg * 10)) < 1e-6, "Berat dalam kelipatan 0,1 kg");
+  .refine(hasAllowedDecimals, DECIMALS_MESSAGE);
 
 const money = (min: number, label: string) =>
   z

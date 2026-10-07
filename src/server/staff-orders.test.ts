@@ -134,11 +134,23 @@ describe("weighing [staff-workflow/AC-4]", () => {
     expect(await order(code)).toMatchObject({ finalWeightKg: 4, subtotal: 28000, total: 47000 });
   });
 
-  it("refuses weights under 2, over 100 or not in 0,1 steps", async () => {
+  it("takes a scale reading with two decimals and prices it exactly [weight-input/AC-6]", async () => {
     const code = await placeOrder();
     await setStatus(code, "antre");
 
-    for (const weight of [1.9, 100.1, 2.25, 0, -3, NaN, "tiga"]) {
+    expect(await weighOrder(db, employee, code, 3.25)).toEqual({ ok: true });
+    // 3,25 kg at Rp7.000 is Rp22.750, plus the Rp19.000 delivery fee that was quoted
+    expect(await order(code)).toMatchObject({ finalWeightKg: 3.25, subtotal: 22750, deliveryFee: 19000, total: 41750 });
+
+    expect(await weighOrder(db, employee, code, 2.35)).toEqual({ ok: true });
+    expect((await order(code)).finalWeightKg).toBe(2.35);
+  });
+
+  it("refuses weights under 2, over 100 or with more than 2 decimals", async () => {
+    const code = await placeOrder();
+    await setStatus(code, "antre");
+
+    for (const weight of [1.9, 100.1, 2.255, 0, -3, NaN, "tiga"]) {
       expect(await weighOrder(db, employee, code, weight)).toMatchObject({ ok: false, error: "invalid_weight" });
     }
     expect((await order(code)).finalWeightKg).toBeNull();

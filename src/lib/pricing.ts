@@ -28,13 +28,24 @@ export const DEFAULT_PRICES: Prices = {
 
 export const MIN_WEIGHT_KG = 2;
 export const MAX_WEIGHT_KG = 50;
+/** What the plus and minus buttons move the weight by. Typed weights are not limited to this step. */
 export const WEIGHT_STEP_KG = 0.5;
+/** An estimate can be typed to 10 g. */
+export const MAX_WEIGHT_DECIMALS = 2;
+
+/** True when a weight has at most 2 decimals (10 g). Tolerates floating-point leftovers. */
+export function hasAllowedDecimals(kg: number): boolean {
+  const scaled = kg * 10 ** MAX_WEIGHT_DECIMALS;
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6;
+}
+
+export const DECIMALS_MESSAGE = `Berat paling banyak ${MAX_WEIGHT_DECIMALS} angka di belakang koma, misalnya 2,35`;
 
 export const weightSchema = z
   .number({ error: "Isi berat cucian" })
   .min(MIN_WEIGHT_KG, `Berat minimal ${MIN_WEIGHT_KG} kg`)
   .max(MAX_WEIGHT_KG, `Berat maksimal ${MAX_WEIGHT_KG} kg`)
-  .refine((kg) => Number.isInteger(kg / WEIGHT_STEP_KG), "Berat dalam kelipatan 0,5 kg");
+  .refine(hasAllowedDecimals, DECIMALS_MESSAGE);
 
 export function pricePerKg(service: Service, prices: Prices): number {
   switch (service) {

@@ -5,11 +5,11 @@ import { useState, useTransition } from "react";
 import { createOrderAction } from "@/app/actions/orders";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/styles";
 import { Field } from "@/components/ui";
-import { formatKm, formatRupiah } from "@/lib/format";
+import { WeightInput } from "@/components/weight-input";
+import { formatKm, formatRupiah, weightToText } from "@/lib/format";
 import { distanceMeters, LAUNDRY_LOCATION } from "@/lib/geo";
 import { MAX_ACCURACY_M, MAX_NOTES_LENGTH, ORDER_MESSAGES, orderInputSchema } from "@/lib/order";
 import {
-  MAX_WEIGHT_KG,
   MIN_WEIGHT_KG,
   SERVICE_LABELS,
   SERVICES,
@@ -20,6 +20,7 @@ import {
   type Prices,
   type Service,
 } from "@/lib/pricing";
+import { parseWeightText, stepWeightText } from "@/lib/weight";
 import type { Address } from "@/server/auth";
 import { useLocation } from "./use-location";
 
@@ -37,28 +38,12 @@ const SERVICE_HINTS: Record<Service, string> = {
 
 const NEW_ADDRESS = "new";
 
-function parseWeight(text: string): number {
-  const trimmed = text.trim().replace(",", ".");
-  return trimmed === "" ? NaN : Number(trimmed);
-}
-
-function formatWeight(kg: number): string {
-  return String(kg).replace(".", ",");
-}
-
-/** Moves the typed weight by one step. Reads the previous text, so quick double taps both count. */
-function stepped(previousText: string, delta: number): string {
-  const current = parseWeight(previousText);
-  const base = weightSchema.safeParse(current).success ? current : MIN_WEIGHT_KG;
-  return formatWeight(Math.min(MAX_WEIGHT_KG, Math.max(MIN_WEIGHT_KG, base + delta)));
-}
-
 export function OrderForm({ prices, addresses }: { prices: Prices; addresses: Address[] }) {
   const { gps, retry } = useLocation();
   const [pending, startTransition] = useTransition();
 
   const [service, setService] = useState<Service>("cuci_setrika");
-  const [weightText, setWeightText] = useState(formatWeight(MIN_WEIGHT_KG));
+  const [weightText, setWeightText] = useState(weightToText(MIN_WEIGHT_KG));
   const [addressChoice, setAddressChoice] = useState(addresses[0]?.id ?? NEW_ADDRESS);
   const [label, setLabel] = useState("");
   const [detail, setDetail] = useState("");
@@ -66,7 +51,7 @@ export function OrderForm({ prices, addresses }: { prices: Prices; addresses: Ad
   const [notes, setNotes] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const weight = parseWeight(weightText);
+  const weight = parseWeightText(weightText);
   const weightCheck = weightSchema.safeParse(weight);
   const weightError = weightCheck.success ? undefined : weightCheck.error.issues[0].message;
 
@@ -147,23 +132,22 @@ export function OrderForm({ prices, addresses }: { prices: Prices; addresses: Ad
         <Field
           id="weight"
           label="Berat cucian (kg)"
-          hint={`Minimal ${MIN_WEIGHT_KG} kg. Berat pasti ditimbang saat dijemput, harga mengikuti hasil timbangan.`}
+          hint={`Minimal ${MIN_WEIGHT_KG} kg. Tulis dengan koma, misalnya 2,35. Berat pasti ditimbang setelah cucian sampai di tempat kami, harga mengikuti hasil timbangan.`}
           error={weightError}
         >
           <div className="flex items-center gap-2">
-            <StepButton label="Kurangi 0,5 kg" onClick={() => setWeightText((text) => stepped(text, -WEIGHT_STEP_KG))}>
+            <StepButton label="Kurangi 0,5 kg" onClick={() => setWeightText((text) => stepWeightText(text, -WEIGHT_STEP_KG))}>
               −
             </StepButton>
-            <input
+            <WeightInput
               id="weight"
-              inputMode="decimal"
               value={weightText}
-              onChange={(event) => setWeightText(event.target.value)}
+              onValueChange={setWeightText}
               aria-invalid={Boolean(weightError)}
               aria-describedby="weight-note"
-              className={`${inputClass} text-center font-mono text-lg font-semibold`}
+              className="text-center"
             />
-            <StepButton label="Tambah 0,5 kg" onClick={() => setWeightText((text) => stepped(text, WEIGHT_STEP_KG))}>
+            <StepButton label="Tambah 0,5 kg" onClick={() => setWeightText((text) => stepWeightText(text, WEIGHT_STEP_KG))}>
               +
             </StepButton>
           </div>

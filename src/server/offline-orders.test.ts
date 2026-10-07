@@ -89,12 +89,20 @@ describe("recording a walk-in order [offline-receipts-ocr/AC-4]", () => {
   });
 });
 
+describe("a walk-in weight with two decimals [weight-input/AC-6]", () => {
+  it("is accepted as written and priced exactly", async () => {
+    expect((await createOfflineOrder(db, employee, entry({ weightKg: 3.25 }), NOW)).ok).toBe(true);
+
+    expect(await saved("AL-261007-001")).toMatchObject({ estimatedWeightKg: 3.25, finalWeightKg: 3.25, subtotal: 22750, total: 22750 });
+  });
+});
+
 describe("invalid entries [offline-receipts-ocr/AC-5]", () => {
   const bad: [string, Record<string, unknown>, string][] = [
     ["unknown service", { service: "dry_clean" }, "service"],
     ["weight under 2", { weightKg: 1.9 }, "weightKg"],
     ["weight over 100", { weightKg: 100.5 }, "weightKg"],
-    ["weight off the 0,1 step", { weightKg: 3.25 }, "weightKg"],
+    ["weight with a third decimal", { weightKg: 3.255 }, "weightKg"],
     ["weight not a number", { weightKg: "tiga" }, "weightKg"],
     ["short name", { name: "B" }, "name"],
     ["bad phone", { phone: "12345" }, "phone"],

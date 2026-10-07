@@ -134,8 +134,8 @@ describe("createOrder: location [customer-ordering/AC-6] [customer-ordering/AC-7
 });
 
 describe("createOrder: weight and notes [customer-ordering/AC-8] [customer-ordering/AC-10]", () => {
-  it("rejects weights under 2 kg, over 50 kg or off the 0,5 step [customer-ordering/AC-8]", async () => {
-    for (const weightKg of [1.5, 50.5, 2.3, 0]) {
+  it("rejects weights under 2 kg, over 50 kg or with more than 2 decimals [customer-ordering/AC-8]", async () => {
+    for (const weightKg of [1.5, 50.5, 2.345, 0]) {
       expect(await createOrder(db, budi, validInput({ weightKg }))).toMatchObject({
         ok: false,
         error: "validation",
@@ -143,6 +143,24 @@ describe("createOrder: weight and notes [customer-ordering/AC-8] [customer-order
       });
     }
     expect(await orders()).toHaveLength(0);
+  });
+
+  it("takes a weight that is not a multiple of 0,5, stores it as typed and prices it exactly [weight-input/AC-1] [weight-input/AC-2]", async () => {
+    for (const weightKg of [2.35, 2.1, 7.77, 49.99]) {
+      expect((await createOrder(db, budi, validInput({ weightKg }))).ok, String(weightKg)).toBe(true);
+    }
+
+    const [first] = await orders();
+    expect(first).toMatchObject({ estimatedWeightKg: 2.35, pricePerKg: 7000, subtotal: 16450, total: 16450 });
+    expect((await orders()).map((order) => order.estimatedWeightKg)).toEqual([2.35, 2.1, 7.77, 49.99]);
+  });
+
+  it("refuses a weight with a third decimal with a message that explains it [weight-input/AC-1]", async () => {
+    expect(await createOrder(db, budi, validInput({ weightKg: 2.355 }))).toMatchObject({
+      ok: false,
+      field: "weightKg",
+      message: "Berat paling banyak 2 angka di belakang koma, misalnya 2,35",
+    });
   });
 
   it("accepts notes up to 500 characters and rejects longer ones [customer-ordering/AC-10]", async () => {

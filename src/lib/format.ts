@@ -35,3 +35,18 @@ export function parseRupiah(text: string): number {
   return cleaned === "" ? NaN : Number(cleaned);
 }
 
+/**
+ * What a person typed in a weight box, tidied as they type: the Indonesian comma is the decimal
+ * separator, so a "." becomes ",", anything that is not a digit or comma goes, and only the first comma stays.
+ * "2.5" becomes "2,5"; "2,5,3" becomes "2,53".
+ */
+export function cleanWeightText(text: string): string {
+  const [whole, ...rest] = text.replace(/\./g, ",").replace(/[^\d,]/g, "").split(",");
+  return rest.length === 0 ? whole : `${whole},${rest.join("")}`;
+}
+
+/** The text for a weight box: 2.5 becomes "2,5". */
+export function weightToText(kg: number): string {
+  return String(kg).replace(".", ",");
+}
+

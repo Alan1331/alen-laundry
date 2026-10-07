@@ -4,11 +4,13 @@ import { useActionState, useState } from "react";
 import { createOfflineOrderAction, type OfflineFormState } from "@/app/actions/offline";
 import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/styles";
 import { Field } from "@/components/ui";
-import { formatKg, formatRupiah, parseRupiah } from "@/lib/format";
+import { WeightInput } from "@/components/weight-input";
+import { formatKg, formatRupiah, parseRupiah, weightToText } from "@/lib/format";
 import { MAX_NOTA_REF_LENGTH } from "@/lib/offline";
 import { SERVICE_LABELS, SERVICES, pricePerKg, type Prices, type Service } from "@/lib/pricing";
 import type { ParsedReceipt, ReceiptField } from "@/lib/receipt";
 import { finalWeightSchema } from "@/lib/staff";
+import { parseWeightText } from "@/lib/weight";
 
 const initial: OfflineFormState = {};
 
@@ -54,11 +56,11 @@ export function OfflineForm({
   };
 
   const [service, setService] = useState<string>(typed("service", parsed?.service.value ?? ""));
-  const [weight, setWeight] = useState(typed("weight", parsed?.weightKg.value != null ? String(parsed.weightKg.value).replace(".", ",") : ""));
+  const [weight, setWeight] = useState(typed("weight", parsed?.weightKg.value != null ? weightToText(parsed.weightKg.value) : ""));
   const [paperTotal, setPaperTotal] = useState(typed("paperTotal", parsed?.total.value != null ? String(parsed.total.value) : ""));
 
   const error = (field: string) => (state.field === field ? state.message : undefined);
-  const weightCheck = finalWeightSchema.safeParse(Number(weight.trim().replace(",", ".")));
+  const weightCheck = finalWeightSchema.safeParse(parseWeightText(weight));
   const validService = SERVICES.includes(service as Service) ? (service as Service) : null;
   const computed =
     weightCheck.success && validService ? Math.round(weightCheck.data * pricePerKg(validService, prices)) : null;
@@ -154,20 +156,17 @@ export function OfflineForm({
         id="weight"
         label="Berat (kg)"
         badge={<Mark field={parsed?.weightKg} />}
-        hint="Minimal 2 kg, kelipatan 0,1."
+        hint="Minimal 2 kg. Tulis dengan koma, misalnya 3,5 atau 3,25."
         error={error("weight")}
       >
-        <input
+        <WeightInput
           id="weight"
           name="weight"
-          inputMode="decimal"
           required
-          autoComplete="off"
           value={weight}
-          onChange={(event) => setWeight(event.target.value)}
+          onValueChange={setWeight}
           aria-invalid={state.field === "weight"}
           aria-describedby="weight-note"
-          className={`${inputClass} font-mono text-lg font-semibold`}
         />
       </Field>
 

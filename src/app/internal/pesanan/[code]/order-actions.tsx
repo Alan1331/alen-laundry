@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 import { advanceAction, markPaidAction, weighAction, type ActionState } from "@/app/actions/staff";
-import { inputClass, primaryButtonClass, secondaryButtonClass } from "@/components/styles";
+import { primaryButtonClass, secondaryButtonClass } from "@/components/styles";
 import { Field } from "@/components/ui";
+import { WeightInput } from "@/components/weight-input";
 import type { OrderStatus } from "@/lib/status";
 
 const initial: ActionState = {};
@@ -55,6 +56,7 @@ function MoveButton({ code, move, blockedReason }: { code: string; move: MoveOpt
 
 function WeighForm({ code, defaultWeight, weighed }: { code: string; defaultWeight: string; weighed: boolean }) {
   const [state, formAction, pending] = useActionState(weighAction, initial);
+  const [weight, setWeight] = useState(defaultWeight);
 
   return (
     <form action={formAction} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
@@ -62,17 +64,16 @@ function WeighForm({ code, defaultWeight, weighed }: { code: string; defaultWeig
       <Field
         id="weight"
         label={weighed ? "Ubah berat timbangan (kg)" : "Berat timbangan (kg)"}
-        hint="Minimal 2 kg. Harga dihitung ulang otomatis."
+        hint="Minimal 2 kg. Tulis dengan koma, misalnya 3,5 atau 3,25. Harga dihitung ulang otomatis."
         error={state.message}
       >
-        <input
+        <WeightInput
           id="weight"
           name="weight"
-          inputMode="decimal"
-          defaultValue={defaultWeight}
+          value={weight}
+          onValueChange={setWeight}
           aria-invalid={Boolean(state.message)}
           aria-describedby="weight-note"
-          className={`${inputClass} font-mono text-lg font-semibold`}
         />
       </Field>
       <button type="submit" disabled={pending} className={weighed ? secondaryButtonClass + " w-full" : primaryButtonClass}>
