@@ -12,6 +12,10 @@ All five planned features are built:
 
 See `docs/decisions.md` for decisions and the roadmap, and `PROGRESS.md` for the build log.
 
+Documentation:
+- `docs/FSD.md`: Functional Specification Document (English): roles, every function, business rules, data model, non-functional requirements.
+- `docs/Panduan-Pengguna.md`: user manual (Bahasa Indonesia) for customers, drivers, employees and the admin.
+
 ## Run it locally
 
 You need Node 24, pnpm and MongoDB Community running on `127.0.0.1:27017`.
