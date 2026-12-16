@@ -21,19 +21,19 @@ tracker_row:
 
 ## Decisions
 - 2026-12-16: Developer chose to add the scanners during /init-harness.
+- 2026-12-16: CI is GitHub Actions. The pre-commit tool is lefthook.
+- 2026-12-16: Allowed fake values are emails on `example.com` and phone numbers with prefix `0800000`. Nothing else.
 
 ## Open assumptions
-- Which CI system? The project has no CI file. Not known.
-- Which pre-commit tool (husky, lefthook, or a plain git hook)? Not known.
-- Which fake values may appear in tests (for example `@example.com`)? Not known.
-- The versions of gitleaks and semgrep need an audit before use.
+- None
 
 ## Implementation plan
-1. Ask the developer to choose the CI system and the pre-commit tool.
-2. Add `.gitleaks.toml` with custom PII rules and an allow list of fake values.
+1. Audit gitleaks, semgrep, and lefthook (official releases, exact versions). Record each with `harness.mjs audit-add`.
+2. Add `.gitleaks.toml` with custom PII rules and an allow list for the fake values above.
 3. Add semgrep rules in `semgrep/pii.yml`.
-4. Add the pre-commit hook and the CI job in report mode.
-5. After one week, switch to blocking mode.
+4. Add `lefthook.yml` (pre-commit, changed files only) in report mode.
+5. Add `.github/workflows/scan.yml` (full scan) in report mode.
+6. After one week, switch both to blocking mode.
 
 ## Threat note (STRIDE)
 - Spoofing: N/A: no auth change.
@@ -55,6 +55,8 @@ No PII is stored. The rules match phone, email, and NIK patterns in code, logs, 
 - T1 | Given a file with a fake secret | When pre-commit runs | Then the commit is blocked or reported.
 - T2 | Given a log call that prints a user object | When semgrep runs | Then it reports the line.
 - T3 | Given an allowed fake phone number in a fixture | When gitleaks runs | Then it does not report it.
+- T4 | Given a pull request with a fake secret | When the GitHub Action runs | Then the job reports it (report mode) or fails (blocking mode).
+- T5 | Given the report week ends | When blocking mode is on | Then a finding fails the commit and the CI job.
 
 ## Review
 <!-- The review artifact link is set when status is needs-review. -->
