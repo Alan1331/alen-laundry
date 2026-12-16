@@ -1,0 +1,112 @@
+{
+  "npm": {
+    "next": {
+      "version": "16.4.0",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: 2 critical, 1 high, 7 moderate. Fix in 16.4.5."
+    },
+    "mongodb": {
+      "version": "7.7.0",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: 1 critical, 1 high, 1 moderate. Fix in 7.9.0."
+    },
+    "zod": {
+      "version": "4.6.5",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: 1 high. Fix in 4.6.6."
+    },
+    "vitest": {
+      "version": "5.0.3",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: dev only. Depends on vite 8.3.2 (1 high, 4 moderate, 1 low). Fix vite 8.3.3."
+    },
+    "react": {
+      "version": "19.2.8",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "react-dom": {
+      "version": "19.2.8",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "leaflet": {
+      "version": "1.9.4",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "tesseract.js": {
+      "version": "7.0.0",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "@tailwindcss/postcss": {
+      "version": "4",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "@types/leaflet": {
+      "version": "1.9.22",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "@types/node": {
+      "version": "20",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "@types/react": {
+      "version": "19",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "@types/react-dom": {
+      "version": "19",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "eslint": {
+      "version": "9",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "eslint-config-next": {
+      "version": "16.4.0",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "tailwindcss": {
+      "version": "4",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "tsx": {
+      "version": "4.23.15",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    },
+    "typescript": {
+      "version": "5",
+      "audited": "2026-12-16",
+      "by": "55752894+Alan1331@users.noreply.github.com",
+      "evidence": "pnpm audit 2026-12-16: no advisory for this package (range version; lock file has exact)."
+    }
+  }
+}
