@@ -6,7 +6,7 @@ owner: 55752894+Alan1331@users.noreply.github.com
 branch: backlog/2-add-gitleaks-and-semgrep-with-pii-rules
 created: 2026-12-16
 updated: 2026-12-18
-review:
+review: https://claude.ai/artifact/GuVz6ecJiKfZ2wNWtwCBLs
 tracker_row:
 ---
 
