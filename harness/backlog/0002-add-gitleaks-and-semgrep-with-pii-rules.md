@@ -1,7 +1,7 @@
 ---
 id: 2
 title: Add gitleaks and semgrep with PII rules
-status: ready
+status: in-progress
 owner: 55752894+Alan1331@users.noreply.github.com
 branch: backlog/2-add-gitleaks-and-semgrep-with-pii-rules
 created: 2026-12-16
@@ -63,3 +63,4 @@ No PII is stored. The rules match phone, email, and NIK patterns in code, logs, 
 
 ## History
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | draft -> ready
+- 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | ready -> in-progress
