@@ -1,7 +1,7 @@
 ---
 id: 2
 title: Add gitleaks and semgrep with PII rules
-status: needs-review
+status: done
 owner: 55752894+Alan1331@users.noreply.github.com
 branch: backlog/2-add-gitleaks-and-semgrep-with-pii-rules
 created: 2026-12-16
@@ -66,3 +66,4 @@ No PII is stored. The rules match phone, email, and NIK patterns in code, logs, 
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | ready -> in-progress
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | Review ready. Not verified: semgrep rules and the CI workflow did not run (no semgrep on Windows, Docker off). The first CI run checks them. Coverage not measured (no coverage package, no app code changed). Open: change test phone numbers to the 0800000 prefix? Ignore harness/ in ESLint?
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | in-progress -> needs-review
+- 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | needs-review -> done
