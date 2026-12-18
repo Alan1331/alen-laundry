@@ -1,0 +1,42 @@
+# Secret and PII scans. REPORT MODE: findings are printed but do not fail the job.
+# To block (backlog 2, after one week): remove "--exit-code 0" from gitleaks and add "--error" to semgrep scan.
+name: scan
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks 8.30.1 (pinned, checksum checked)
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan history
+        run: ./gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 0
+      - name: Scan files (tests, seed data, fixtures)
+        run: ./gitleaks dir . --config .gitleaks.toml --redact --no-banner --exit-code 0
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install semgrep 1.190.0 (pinned)
+        run: pip install semgrep==1.190.0
+      - name: Test the rules
+        run: semgrep --test --metrics=off semgrep/
+      - name: Scan source
+        run: semgrep scan --config semgrep/pii.yml --metrics=off src scripts

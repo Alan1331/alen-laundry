@@ -1,0 +1,57 @@
+rules:
+  - id: pii-log-object
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      A log call prints a whole user, customer, order, request, or form object.
+      These objects hold personal data. Log only the fields that you need, such as an id or a code.
+    patterns:
+      - pattern-either:
+          - pattern: console.$METHOD(..., $X, ...)
+          - pattern: console.$METHOD(..., JSON.stringify($X, ...), ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^(user|customer|order|orders|address|addresses|session|body|formData|req|request|input|data)$
+
+  - id: pii-in-url
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      A personal data field goes into a URL, a redirect, or a query string. URLs end up in logs and browser history.
+      Use the id of the record, or a POST body, instead.
+    patterns:
+      - pattern-either:
+          - pattern: redirect(<... $O.$F ...>)
+          - pattern: new URL(<... $O.$F ...>)
+          - pattern: fetch(<... $O.$F ...>, ...)
+          - pattern: $U.searchParams.set($K, <... $O.$F ...>)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(phone|name|email|address|detail|lat|lng|location)$
+
+  - id: pii-whole-row-response
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      A server action returns a whole database document. The document can hold fields that the client must not see,
+      such as phone numbers, addresses, or the password hash. Return named fields.
+    paths:
+      include:
+        - src/app/actions/
+    pattern-either:
+      - pattern: return await $C.findOne(...)
+      - pattern: return await $C.find(...).toArray()
+      - pattern: return $X.passwordHash
+
+  - id: pii-in-error-message
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: >-
+      An error message includes a personal data field. Messages reach users and logs. Name the problem, not the value.
+    patterns:
+      - pattern-either:
+          - pattern: new Error(<... $O.$F ...>)
+          - pattern: throw <... $O.$F ...>
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(phone|email|address|detail|passwordHash)$

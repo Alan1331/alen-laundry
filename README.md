@@ -38,6 +38,15 @@ pnpm dev                 # http://localhost:3000
 | `pnpm lint` | ESLint |
 | `pnpm seed` | Stores default prices and creates the first admin if none exists. Safe to re-run |
 
+## Secret and PII scans
+
+gitleaks (secrets and PII in files) and semgrep (PII in code) run in CI on every push and pull request (`.github/workflows/scan.yml`). They are in **report mode**: findings are printed, but nothing fails. The rules are in `.gitleaks.toml` and `semgrep/pii.yml`. Reports hide the matched value.
+
+- **Allowed fake data in tests and seeds:** emails on `example.com`, and phone numbers that start with `0800000` (or `628000000`). Real-looking numbers are reported.
+- **Locally (optional):** install [lefthook](https://github.com/evilmartians/lefthook) and gitleaks (v8.30.1), then run `lefthook install` once. Semgrep does not run on native Windows, so only CI runs it there. A missing scanner is skipped.
+- **Test the semgrep rules:** `semgrep --test semgrep/`.
+- **Switch to blocking mode:** in `lefthook.yml` and `scan.yml`, remove `--exit-code 0` from gitleaks and add `--error` to `semgrep scan`.
+
 ## Good to know
 
 - **Before going public**, fill in `whatsapp` and `hours` in `src/lib/business.ts` (the landing page hides them until they are set) and set `SITE_URL` in `.env`.
