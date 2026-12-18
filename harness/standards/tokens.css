@@ -1,0 +1,14 @@
+/* Palette: Embun. See palette.md. */
+:root {
+  --color-background: #f4fbfb;
+  --color-surface: #ffffff;
+  --color-text: #0b2b33;
+  --color-text-muted: #486068;
+  --color-primary: #0a7c86;
+  --color-primary-text: #ffffff;
+  --color-accent: #f2b84b;
+  --color-border: #cfe3e5;
+  --color-success: #1b7f4b;
+  --color-warning: #8a5a00;
+  --color-danger: #b3261e;
+}

@@ -1,0 +1,6 @@
+{
+  "branches": { "dev": "dev", "staging": "staging", "prod": "main" },
+  "exclude": ["harness", ".claude/skills", ".claude/settings.json"],
+  "tests": { "command": "pnpm test", "coverage": 80 },
+  "tracker": { "type": "google-sheets", "ref": "1-qKEAEWjLnfr4PLVdC-SUhT1VoMHR3JOw9XtdmYLLAE", "sheet": "Backlog", "columns": ["No","Title","Status","Owner","Branch","Updated","Review link","Open assumptions"] }
+}
