@@ -64,3 +64,4 @@ No PII is stored. The rules match phone, email, and NIK patterns in code, logs, 
 ## History
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | draft -> ready
 - 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | ready -> in-progress
+- 2026-12-18 | 55752894+Alan1331@users.noreply.github.com | Review ready. Not verified: semgrep rules and the CI workflow did not run (no semgrep on Windows, Docker off). The first CI run checks them. Coverage not measured (no coverage package, no app code changed). Open: change test phone numbers to the 0800000 prefix? Ignore harness/ in ESLint?
