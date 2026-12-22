@@ -37,3 +37,6 @@ next-env.d.ts
 
 # vitest / tooling
 /.vitest
+
+# graphify
+graphify-out/
